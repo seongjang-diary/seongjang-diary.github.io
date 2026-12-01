@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>성장 일기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="성장 일기">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF8EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1A17" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1F3A5F; --blue:#3B6496; --sky:#8FB3DA; --ice:#D6E6F5; --mist:#F2F7FC;
+  --bg:#F2F7FC; --surface:#FFFFFF; --surface2:#F7FAFD; --line:#D6E6F5; --line2:#E6EEF7;
+  --text:#1B2B40; --muted:#5E7490; --faint:#8DA0B6;
+  --accent:#1F3A5F; --accent2:#3B6496; --onaccent:#FFFFFF; --chip:#D6E6F5;
+  --ok:#2F6FB5; --part:#C08A2E; --bad:#B4505A; --warnbg:#FFF6E8; --warnline:#F1D9AE;
+  --shade:#EEF1F8;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1826; --surface:#142235; --surface2:#182A41; --line:#24395A; --line2:#1E3250;
+  --text:#E4EDF8; --muted:#9BB0C9; --faint:#6E85A2;
+  --accent:#8FB3DA; --accent2:#8FB3DA; --onaccent:#0D1826; --chip:#24395A;
+  --ok:#8FB3DA; --part:#E0B566; --bad:#E08891; --warnbg:#2A2618; --warnline:#4A4026; --shade:#1A2840;
+}}
+:root[data-theme="dark"]{
+  --bg:#0D1826; --surface:#142235; --surface2:#182A41; --line:#24395A; --line2:#1E3250;
+  --text:#E4EDF8; --muted:#9BB0C9; --faint:#6E85A2;
+  --accent:#8FB3DA; --accent2:#8FB3DA; --onaccent:#0D1826; --chip:#24395A;
+  --ok:#8FB3DA; --part:#E0B566; --bad:#E08891; --warnbg:#2A2618; --warnline:#4A4026; --shade:#1A2840;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.wk{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px solid var(--line2)}
+.wkh{display:flex;justify-content:space-between;font-size:13.5px}
+.wkh span{color:var(--accent2);font-weight:700}
+.bar.sm{height:6px;margin-top:5px}
+.wkg{font-size:13px;color:var(--muted);margin-top:5px;word-break:keep-all}
+.btn:focus-visible,.ib:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 96px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+h1{font-size:20px;margin:0;letter-spacing:-.02em;color:var(--accent)}
+.sub{color:var(--muted);font-size:13px}
+.dday{font-weight:700;font-size:22px;color:var(--accent);letter-spacing:-.02em;white-space:nowrap}
+.dday small{display:block;font-size:11px;font-weight:500;color:var(--muted);text-align:right}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.round{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.round .nm{font-weight:700;font-size:16px}
+.round .dl{color:var(--muted);font-size:13px;text-align:right}
+.bar{grid-column:1/-1;height:8px;background:var(--ice);border-radius:99px;overflow:hidden;margin-top:6px}
+:root[data-theme="dark"] .bar{background:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar{background:var(--line)}}
+.bar i{display:block;height:100%;background:var(--accent2);border-radius:99px}
+.round .meta{grid-column:1/-1;color:var(--muted);font-size:13px}
+.warn{background:var(--warnbg);border:1px solid var(--warnline);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;padding:8px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--onaccent)}
+.daynav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.daynav .dt{flex:1;text-align:center}
+.daynav .dt b{font-size:17px;display:block}
+.daynav .dt span{font-size:12px;color:var(--muted)}
+.ib{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;min-width:40px;height:40px;font:inherit;font-size:18px;cursor:pointer}
+.ib.txt{font-size:13px;padding:0 12px}
+.ib:hover{border-color:var(--sky)}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tag{display:inline-block;background:var(--chip);color:var(--accent);font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px}
+.stat{font-weight:700;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
+.stat.ok{color:var(--ok);border-color:var(--ok)}
+.stat.part{color:var(--part);border-color:var(--part)}
+.stat.bad{color:var(--bad);border-color:var(--bad)}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{border-top:1px solid var(--line2)}
+ul.items li:first-child{border-top:0}
+.it{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;cursor:pointer;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--sky);margin-top:1px;display:grid;place-items:center;color:var(--onaccent);font-size:14px;font-weight:700}
+.it[aria-checked="true"] .box{background:var(--accent2);border-color:var(--accent2)}
+.it[aria-checked="true"] .lbl{color:var(--muted)}
+.it .kind{display:block;font-size:11.5px;color:var(--accent2);font-weight:700;letter-spacing:.02em}
+.it .main{display:block}
+.it .badge{font-size:11.5px;font-weight:700;margin-left:6px;color:var(--part)}
+.empty{color:var(--muted);font-size:14px;padding:8px 2px}
+.logbox h3{margin:0 0 4px;font-size:15px}
+.logbox p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=number]{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 10px}
+input[type=number]{width:96px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;height:42px;padding:0 16px;background:var(--accent);color:var(--onaccent);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--line);font-weight:500}
+.msg{font-size:13px;margin-top:8px;color:var(--muted);min-height:1em}
+.msg.err{color:var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0 4px}
+.cell{min-height:66px;background:var(--surface);border:1px solid var(--line2);border-radius:9px;padding:5px 5px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;color:inherit;text-align:left}
+.cell.out{visibility:hidden}
+.cell.shade{background:var(--shade)}
+.cell.rest .n{color:var(--faint)}
+.cell .n{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+.cell .mk{font-size:12px}
+.cell .mk.ok{color:var(--ok)} .cell .mk.part{color:var(--part)} .cell .mk.bad{color:var(--bad)}
+.cell .r{font-size:10.5px;color:var(--accent2);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cell.today{border:2px solid var(--accent2)}
+.cell.sel{outline:2px solid var(--sky);outline-offset:1px}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.monthnav b{font-size:17px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.note{color:var(--muted);font-size:12.5px;margin-top:16px;line-height:1.6}
+.syncline{font-size:12px;color:var(--faint);text-align:right;margin-top:-6px;margin-bottom:8px;min-height:1em}
+ul.items li.ir{display:flex;align-items:flex-start;gap:6px}
+ul.items li.ir .it{flex:1;min-width:0}
+.tm{flex:none;font-size:12px;color:var(--accent2);background:var(--chip);border-radius:99px;padding:2px 8px;margin-top:11px;white-space:nowrap}
+.play{flex:none;width:34px;height:34px;margin-top:5px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--accent2);font-size:13px;cursor:pointer}
+.play:hover{border-color:var(--sky)}
+.xdel{flex:none;width:30px;height:34px;margin-top:5px;border:0;background:none;color:var(--faint);font-size:18px;cursor:pointer}
+.card h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 small{font-weight:500;color:var(--muted);font-size:13px}
+input[type=text]{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 10px;flex:1;min-width:150px}
+input#xMin{width:76px}
+.timer{text-align:center}
+.phase{font-weight:700;color:var(--accent2);font-size:14px;letter-spacing:.04em}
+.phase.brk{color:var(--part)}
+.ring{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:10px auto 6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .trk{stroke:var(--ice)}
+.ring .prg{stroke:var(--accent2);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+.ring.brk .prg{stroke:var(--part)}
+.tt{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,13vw,58px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.dots{display:flex;gap:7px;justify-content:center;margin-bottom:12px}
+.dots i{width:9px;height:9px;border-radius:99px;background:var(--ice);display:block}
+.dots i.on{background:var(--accent2)}
+.fl{display:block;text-align:left;font-size:13px;color:var(--muted);margin:0 auto 12px;max-width:460px}
+.fl select{width:100%;margin-top:4px}
+.row.center{justify-content:center}
+.set{margin-top:12px;color:var(--muted);font-size:13px}
+.set select{height:34px}
+ul.tlog{list-style:none;margin:0;padding:0}
+ul.tlog li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
+ul.tlog li:first-child{border-top:0}
+ul.tlog li b{white-space:nowrap;color:var(--accent2)}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:5;background:var(--accent);color:var(--onaccent);border:0;border-radius:99px;padding:10px 18px;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(15,35,60,.25);cursor:pointer;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .hm{font-size:10.5px;color:var(--muted)}
+:root[data-theme="dark"] .ring .trk,:root[data-theme="dark"] .dots i{background:var(--line);stroke:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ring .trk{stroke:var(--line)} :root:not([data-theme="light"]) .dots i:not(.on){background:var(--line)}}
+@media (max-width:480px){
+  .cell{min-height:54px;padding:4px 3px}
+  .cell .r{display:none}
+  .dday{font-size:19px}
+}
+
+.qov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--navy) 55%,transparent);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.qov[hidden]{display:none}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;padding:28px 24px 20px;text-align:center;box-shadow:0 20px 50px rgba(10,25,45,.3)}
+.qcard .qd{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.qcard .qm{font-size:30px;line-height:1;color:var(--sky);margin:14px 0 2px;font-family:Georgia,serif}
+.qcard blockquote{margin:0 0 12px;font-size:19px;font-weight:700;line-height:1.55;color:var(--accent);word-break:keep-all}
+.qcard cite{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-bottom:20px}
+.qcard .btn{width:100%}
+.qline{color:var(--muted);font-size:12.5px;margin:-6px 0 12px;word-break:keep-all}
+
+
+/* ===== 귀엽고 따뜻한 테마 ===== */
+:root{
+  --sky:#8FB3DA; --ice:#E3F1E7; --mist:#FFF8EE;
+  --bg:#FFF8EE; --surface:#FFFFFF; --surface2:#FFF4E4; --line:#F1E3CC; --line2:#F6EBDA;
+  --text:#4A3A2E; --muted:#86705E; --faint:#B09C89;
+  --accent:#2F7A52; --accent2:#4FA06F; --onaccent:#FFFFFF; --chip:#E3F1E7;
+  --ok:#3A8A5C; --part:#C47A2C; --bad:#C9555C; --warnbg:#FFF1E0; --warnline:#F3D3A8;
+  --shade:#FDEFE3; --blush:#F4A7A7; --sun:#FFD66B;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ice:#2F3B2E; --bg:#1E1A17; --surface:#2A2420; --surface2:#312A25; --line:#3D342D; --line2:#352D27;
+  --text:#F4EBDD; --muted:#C2B2A0; --faint:#8F7F70;
+  --accent:#8ED3A6; --accent2:#7CCB97; --onaccent:#1E1A17; --chip:#2F3B2E;
+  --ok:#8ED3A6; --part:#E8B46E; --bad:#EC9096; --warnbg:#3A2E20; --warnline:#5A4530; --shade:#3A2C24;
+}}
+:root[data-theme="dark"]{
+  --ice:#2F3B2E; --bg:#1E1A17; --surface:#2A2420; --surface2:#312A25; --line:#3D342D; --line2:#352D27;
+  --text:#F4EBDD; --muted:#C2B2A0; --faint:#8F7F70;
+  --accent:#8ED3A6; --accent2:#7CCB97; --onaccent:#1E1A17; --chip:#2F3B2E;
+  --ok:#8ED3A6; --part:#E8B46E; --bad:#EC9096; --warnbg:#3A2E20; --warnline:#5A4530; --shade:#3A2C24;
+}
+body{font-family:"Gowun Dodum","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:15.5px}
+h1,.dday,.round .nm,.daynav .dt b,.monthnav b,.tt,.logbox h3,.card h3,.btn,.tabs button,.qcard blockquote{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+h1{font-size:26px;color:var(--accent)}
+.dday{font-size:26px;color:var(--accent)}
+header .brand{display:flex;align-items:center;gap:10px}
+header .seed{width:46px;height:46px;flex:none;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){header .seed{animation:none}}
+.qline{background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:9px 14px;margin:0 0 12px;color:var(--muted)}
+.card{border:2px solid var(--line);border-radius:22px;box-shadow:0 3px 0 var(--line);padding:18px}
+.bar{height:12px;background:var(--ice)}
+.bar i{background:var(--accent2);border-radius:99px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.bar.sm{height:9px}
+.warn{border-radius:16px}
+.tabs{border:2px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 3px 0 var(--line)}
+.tabs button{border-radius:999px;font-size:16px}
+.tabs button[aria-selected="true"]{background:var(--accent2);color:var(--onaccent)}
+.ib{border:2px solid var(--line);border-radius:999px;box-shadow:0 2px 0 var(--line)}
+.btn{border-radius:999px;font-size:16px;background:var(--accent2);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.btn:active,.ib:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{border:2px solid var(--line);box-shadow:0 2px 0 var(--line);background:var(--surface);color:var(--accent)}
+.tag{background:var(--chip);color:var(--accent);border-radius:999px;padding:3px 11px}
+.stat{border-width:2px}
+.box{border-radius:50%;border:2.5px solid var(--accent2);width:24px;height:24px}
+.it[aria-checked="true"] .box{background:var(--accent2);border-color:var(--accent2)}
+.it .kind{color:var(--accent2)}
+.tm{background:var(--chip);color:var(--accent)}
+.play{border:2px solid var(--line);color:var(--accent2);box-shadow:0 2px 0 var(--line)}
+select,input[type=number],input[type=text]{border:2px solid var(--line);border-radius:14px}
+.cell{border:2px solid var(--line2);border-radius:14px}
+.cell.today{border:2.5px solid var(--accent2);background:var(--surface)}
+.cell.shade{background:var(--shade)}
+.cell .r{color:var(--accent)}
+.ring .prg{stroke:var(--accent2)}
+.ring.brk .prg{stroke:var(--sun)}
+.phase{color:var(--accent2)}
+.phase.brk{color:var(--part)}
+.dots i.on{background:var(--accent2)}
+.mini{background:var(--accent2);border-radius:999px;font-family:"Jua",sans-serif;font-weight:400}
+.qov{background:rgba(74,58,46,.35)}
+.qcard{border:2px solid var(--line);border-radius:26px}
+.qcard blockquote{color:var(--accent)}
+.wkh b{font-family:"Jua",sans-serif;font-weight:400;font-size:15px}
+.wkh span{color:var(--accent2)}
+.cell.sel{outline:2.5px solid var(--blush);outline-offset:1px}
+.btn:focus-visible,.ib:focus-visible{outline:2.5px solid var(--blush)}
+</style>
+
+<div class="qov" id="qov" hidden role="dialog" aria-modal="true" aria-labelledby="qText">
+  <div class="qcard">
+    <div class="qd" id="qDate"></div>
+    <div class="qm">“</div>
+    <blockquote id="qText"></blockquote>
+    <cite id="qBy"></cite>
+    <button class="btn" id="qGo">오늘도 시작하기</button>
+  </div>
+</div>
+<div class="qov" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="suT">
+  <div class="qcard" style="text-align:left">
+    <h2 id="suT" style="margin:0 0 6px;font-size:18px;color:var(--accent)">처음 한 번만 연결해요</h2>
+    <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">Claude가 알려 준 연결 코드(또는 비밀 키)를 붙여 넣으면 내 기록을 불러와요.</p>
+    <textarea id="suCode" rows="3" aria-label="연결 코드" placeholder="연결 코드 붙여 넣기" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;font:inherit;font-size:13px;color:var(--text);background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:10px;resize:none"></textarea>
+    <button class="btn" id="suGo" style="width:100%;margin-top:14px">연결하기</button>
+    <div class="msg" id="suMsg"></div>
+  </div>
+</div>
+<div class="wrap">
+  <header>
+    <div class="brand"><svg class="seed" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 44 L50 32" stroke="#3F8F62" stroke-width="3" stroke-linecap="round"/><path d="M50 34 C44 34 36 30 35 22 C43 21 49 26 50 34 Z" fill="#7CCB97"/><path d="M50 32 C56 32 64 28 65 20 C57 19 51 24 50 32 Z" fill="#7CCB97"/><ellipse cx="50" cy="63" rx="24" ry="21" fill="#FFF4E4" stroke="#E8D6BC" stroke-width="2"/><circle cx="43" cy="61" r="2.4" fill="#4A3A2E"/><circle cx="57" cy="61" r="2.4" fill="#4A3A2E"/><path d="M46 67 Q50 71 54 67" fill="none" stroke="#4A3A2E" stroke-width="1.9" stroke-linecap="round"/><ellipse cx="38" cy="67" rx="3.2" ry="1.8" fill="#F4A7A7"/><ellipse cx="62" cy="67" rx="3.2" ry="1.8" fill="#F4A7A7"/></svg><div><h1>성장 일기</h1><div class="sub">생물 · 2028학년도 1차</div></div></div>
+    <div class="dday" id="dday"></div>
+  </header>
+
+  <div class="qline" id="qLine"></div>
+  <section class="card round" id="roundCard" aria-live="polite"></section>
+  <div class="syncline" id="sync"></div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabDay" aria-selected="true">오늘</button>
+    <button role="tab" id="tabTimer" aria-selected="false">타이머</button>
+    <button role="tab" id="tabCal" aria-selected="false">달력</button>
+  </div>
+
+  <div id="viewDay">
+    <div class="daynav">
+      <button class="ib" id="prev" aria-label="전날">‹</button>
+      <div class="dt" id="dt"></div>
+      <button class="ib" id="next" aria-label="다음날">›</button>
+      <button class="ib txt" id="goToday">오늘</button>
+    </div>
+    <section class="card">
+      <div class="dayhead"><span><span class="tag" id="hours"></span> <span class="tag" id="dayTime" hidden></span></span><span id="status"></span></div>
+      <ul class="items" id="items"></ul>
+    </section>
+    <section class="card" id="extraCard">
+      <h3>추가 공부 <small>계획보다 더 한 것</small></h3>
+      <ul class="items" id="extras"></ul>
+      <div class="row" style="margin-top:6px">
+        <input type="text" id="xText" placeholder="더 공부한 것" maxlength="60">
+        <input type="number" id="xMin" inputmode="numeric" placeholder="분" min="0">
+        <button class="btn" id="xAdd">추가</button>
+      </div>
+      <div class="msg" id="xMsg"></div>
+    </section>
+    <section class="card logbox" id="logbox">
+      <h3>오늘 진도</h3>
+      <p id="logHint"></p>
+      <div class="row">
+        <select id="lRound" aria-label="회독"></select>
+        <select id="lVol" aria-label="권"></select>
+        <select id="lSec" aria-label="단원" style="flex:1;min-width:180px"></select>
+        <span style="color:var(--muted);font-size:13px">까지 끝냄</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="lSave">기록하고 다시 나누기</button>
+        <button class="btn ghost" id="lZero">오늘 총론 못 함</button>
+        <button class="btn ghost" id="lUndo" hidden>이 날 기록 지우기</button>
+      </div>
+      <div class="msg" id="lMsg"></div>
+    </section>
+  </div>
+
+  <div id="viewTimer" hidden>
+    <section class="card timer">
+      <div class="phase" id="tPhase">집중</div>
+      <div class="ring" id="tRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="54"/><circle class="prg" id="tPrg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="tt" id="tTime">25:00</div></div>
+      <div class="dots" id="tDots" aria-label="오늘 끝낸 뽀모도로"></div>
+      <label class="fl">지금 공부하는 것<select id="tTarget"></select></label>
+      <div class="row center">
+        <button class="btn" id="tStart">시작</button>
+        <button class="btn ghost" id="tStop">그만하고 기록</button>
+        <button class="btn ghost" id="tSkip">건너뛰기</button>
+      </div>
+      <div class="row center set">
+        집중 <select id="tF"><option>25</option><option>30</option><option>40</option><option>50</option></select>분 ·
+        휴식 <select id="tB"><option>5</option><option>10</option></select>분<span style="flex-basis:100%;font-size:12px">4번째 집중이 끝나면 긴 휴식 15분</span>
+      </div>
+      <div class="msg" id="tMsg"></div>
+    </section>
+    <section class="card">
+      <h3>오늘 공부 시간 <small id="tTotal"></small></h3>
+      <ul class="tlog" id="tLog"></ul>
+    </section>
+  </div>
+
+  <div id="viewCal" hidden>
+    <section class="card">
+      <div class="monthnav">
+        <button class="ib" id="mPrev" aria-label="이전 달">‹</button>
+        <b id="mTitle"></b>
+        <button class="ib" id="mNext" aria-label="다음 달">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span style="color:var(--ok)">✔ 다 함</span><span style="color:var(--part)">△ 일부</span><span style="color:var(--bad)">✗ 못 함</span><span>음영 = 교생·시험 기간</span></div>
+    </section>
+  </div>
+
+  <button class="mini" id="mini" hidden></button>
+  <p class="note">집중 시간이 끝나면 그 시간이 고른 항목에 자동으로 들어가요. 중간에 그만둬도 한 만큼(분 단위) 기록돼요. 체크하면 바로 저장돼요. 총론 칸을 체크하면 “계획대로 다 함”, 덜 하거나 더 했으면 아래에서 끝낸 단원을 골라 주세요. 그날 이후 남은 분량이 회독 마감일 안에서 다시 나뉘어요.</p>
+</div>
+
+<script>
+const DATA = {"units":[["①",12,0.6,"E",0],["①",13,0.6,"E",0],["①",14,0.6,"E",0],["①",15,0.6,"E",0],["①",16,0.6,"E",0],["①",17,0.6,"E",0],["①",18,0.6,"E",0],["①",19,0.6,"E",0],["①",20,0.6,"E",0],["①",21,0.6,"E",0],["①",22,0.6,"E",1],["①",23,0.6,"E",1],["①",24,0.6,"E",1],["①",25,0.6,"E",1],["①",26,0.6,"E",1],["①",27,0.6,"E",1],["①",28,0.6,"E",1],["①",29,0.6,"E",1],["①",30,0.6,"E",1],["①",31,0.6,"E",1],["①",32,0.6,"E",2],["①",33,0.6,"E",2],["①",34,0.6,"E",2],["①",35,0.6,"E",2],["①",36,0.6,"E",2],["①",37,0.6,"E",2],["①",38,0.6,"E",2],["①",39,0.6,"E",2],["①",40,1.0,"M",3],["①",41,1.0,"M",3],["①",42,1.0,"M",3],["①",43,1.0,"M",3],["①",44,1.0,"M",3],["①",45,1.0,"M",3],["①",46,1.0,"M",3],["①",47,1.0,"M",3],["①",48,1.0,"M",3],["①",49,1.0,"M",3],["①",50,1.0,"M",3],["①",51,1.0,"M",3],["①",52,1.0,"M",3],["①",53,1.0,"M",3],["①",54,1.0,"M",3],["①",55,1.0,"M",3],["①",56,1.0,"M",3],["①",57,1.0,"M",3],["①",58,1.0,"M",3],["①",59,1.0,"M",3],["①",60,1.0,"M",3],["①",61,1.0,"M",3],["①",62,1.0,"M",3],["①",63,1.0,"M",3],["①",64,1.0,"M",3],["①",65,1.0,"M",3],["①",66,1.6,"H",4],["①",67,1.6,"H",4],["①",68,1.6,"H",4],["①",69,1.6,"H",4],["①",70,1.6,"H",4],["①",71,1.6,"H",4],["①",72,1.6,"H",4],["①",73,1.6,"H",4],["①",74,1.6,"H",4],["①",75,1.6,"H",4],["①",76,1.6,"H",4],["①",77,1.6,"H",4],["①",78,1.6,"H",4],["①",79,1.6,"H",4],["①",80,1.6,"H",5],["①",81,1.6,"H",5],["①",82,1.6,"H",5],["①",83,1.6,"H",5],["①",84,1.6,"H",5],["①",85,1.6,"H",5],["①",86,1.6,"H",5],["①",87,1.6,"H",5],["①",88,0.6,"E",6],["①",89,0.6,"E",6],["①",90,0.6,"E",6],["①",91,0.6,"E",6],["①",92,0.6,"E",6],["①",93,0.6,"E",6],["①",94,0.6,"E",6],["①",95,1.0,"M",7],["①",96,1.0,"M",7],["①",97,1.0,"M",7],["①",98,1.0,"M",7],["①",99,1.0,"M",7],["①",100,1.0,"M",7],["①",101,1.0,"M",7],["①",102,1.0,"M",7],["①",103,1.0,"M",7],["①",104,1.0,"M",7],["①",105,1.0,"M",7],["①",106,1.0,"M",7],["①",107,1.0,"M",7],["①",108,1.0,"M",7],["①",109,1.0,"M",7],["①",110,1.0,"M",7],["①",111,1.0,"M",8],["①",112,1.0,"M",8],["①",113,1.0,"M",8],["①",114,1.0,"M",8],["①",115,1.0,"M",8],["①",116,1.0,"M",8],["①",117,1.0,"M",8],["①",118,1.0,"M",8],["①",119,1.0,"M",8],["①",120,1.0,"M",8],["①",121,1.0,"M",8],["①",122,1.0,"M",8],["①",123,1.0,"M",8],["①",124,1.0,"M",8],["①",125,1.0,"M",8],["①",126,1.0,"M",8],["①",127,0.6,"E",9],["①",128,0.6,"E",9],["①",129,0.6,"E",9],["①",130,1.0,"M",10],["①",131,1.0,"M",10],["①",132,1.0,"M",10],["①",133,1.0,"M",10],["①",134,1.0,"M",10],["①",135,1.0,"M",10],["①",136,1.0,"M",10],["①",137,1.0,"M",10],["①",138,1.0,"M",10],["①",139,1.0,"M",10],["①",140,1.0,"M",10],["①",141,1.0,"M",10],["①",142,1.0,"M",10],["①",143,1.0,"M",10],["①",144,1.0,"M",10],["①",145,1.0,"M",10],["①",146,1.0,"M",10],["①",147,1.0,"M",10],["①",148,0.6,"E",11],["①",149,0.6,"E",11],["①",150,0.6,"E",11],["①",151,0.6,"E",11],["①",152,0.6,"E",11],["①",153,0.6,"E",11],["①",154,0.6,"E",11],["①",155,0.6,"E",11],["①",156,0.6,"E",11],["①",157,0.6,"E",11],["①",158,0.6,"E",11],["①",159,0.6,"E",11],["①",160,0.6,"E",12],["①",161,0.6,"E",12],["①",162,0.6,"E",12],["①",163,0.6,"E",12],["①",164,0.6,"E",12],["①",165,0.6,"E",12],["①",166,0.6,"E",12],["①",167,0.6,"E",12],["①",168,0.6,"E",12],["①",169,0.6,"E",13],["①",170,0.6,"E",13],["①",171,0.6,"E",13],["①",172,0.6,"E",13],["①",173,0.6,"E",13],["①",174,1.0,"M",14],["①",175,1.0,"M",14],["①",176,1.0,"M",14],["①",177,1.0,"M",14],["①",178,1.0,"M",14],["①",179,1.0,"M",14],["①",180,1.0,"M",14],["①",181,1.0,"M",14],["①",182,1.0,"M",14],["①",183,1.6,"H",15],["①",184,1.6,"H",15],["①",185,1.6,"H",15],["①",186,1.6,"H",15],["①",187,1.6,"H",15],["①",188,1.6,"H",15],["①",189,1.6,"H",15],["①",190,1.6,"H",15],["①",191,1.6,"H",15],["①",192,1.6,"H",15],["①",193,1.6,"H",15],["①",194,1.6,"H",16],["①",195,1.6,"H",16],["①",196,1.6,"H",16],["①",197,1.6,"H",16],["①",198,1.6,"H",16],["①",199,1.6,"H",16],["①",200,1.6,"H",16],["①",201,1.6,"H",16],["①",202,1.6,"H",16],["①",203,1.6,"H",16],["①",204,1.6,"H",16],["①",205,1.0,"M",17],["①",206,1.0,"M",17],["①",207,1.0,"M",17],["①",208,1.0,"M",17],["①",209,1.0,"M",17],["①",210,1.0,"M",17],["①",211,1.0,"M",17],["①",212,1.0,"M",17],["①",213,1.0,"M",17],["①",214,1.0,"M",18],["①",215,1.0,"M",18],["①",216,1.6,"H",19],["①",217,1.6,"H",19],["①",218,1.6,"H",19],["①",219,1.6,"H",19],["①",220,1.6,"H",19],["①",221,1.6,"H",19],["①",222,1.6,"H",19],["①",223,1.6,"H",19],["①",224,1.6,"H",19],["①",225,1.6,"H",19],["①",226,1.0,"M",20],["①",227,1.0,"M",20],["①",228,1.0,"M",20],["①",229,1.0,"M",20],["①",230,1.6,"H",21],["①",231,1.6,"H",21],["①",232,1.6,"H",21],["①",233,1.6,"H",21],["①",234,1.6,"H",21],["①",235,1.6,"H",21],["①",236,1.6,"H",21],["①",237,1.6,"H",21],["①",238,1.6,"H",21],["①",239,1.6,"H",21],["①",240,1.6,"H",21],["①",241,1.6,"H",21],["①",242,1.6,"H",21],["①",243,1.6,"H",21],["①",244,1.6,"H",22],["①",245,1.6,"H",22],["①",246,1.6,"H",22],["①",247,1.6,"H",22],["①",248,1.6,"H",22],["①",249,1.6,"H",22],["①",250,1.6,"H",22],["①",251,1.6,"H",22],["①",252,1.6,"H",22],["①",253,1.6,"H",22],["①",254,1.6,"H",22],["①",255,1.6,"H",22],["①",256,0.6,"E",23],["①",257,0.6,"E",23],["①",258,0.6,"E",23],["①",259,0.6,"E",23],["①",260,0.6,"E",23],["①",261,0.6,"E",23],["①",262,0.6,"E",23],["①",263,1.0,"M",24],["①",264,1.0,"M",24],["①",265,1.0,"M",24],["①",266,1.0,"M",24],["①",267,1.0,"M",24],["①",268,1.0,"M",24],["①",269,1.0,"M",24],["①",270,1.0,"M",24],["①",271,1.0,"M",24],["①",272,1.0,"M",24],["①",273,1.0,"M",24],["①",274,1.0,"M",24],["①",275,1.0,"M",24],["①",276,1.0,"M",24],["①",277,1.0,"M",24],["①",278,1.0,"M",24],["①",279,1.0,"M",24],["①",280,1.0,"M",24],["①",281,1.0,"M",24],["①",282,1.0,"M",24],["①",283,1.0,"M",24],["①",284,1.0,"M",24],["①",285,1.0,"M",24],["①",286,1.0,"M",24],["①",287,1.0,"M",24],["①",288,1.6,"H",25],["①",289,1.6,"H",25],["①",290,1.6,"H",25],["①",291,1.6,"H",25],["①",292,1.6,"H",25],["①",293,1.6,"H",25],["①",294,1.6,"H",25],["①",295,1.6,"H",25],["①",296,1.6,"H",25],["①",297,1.6,"H",25],["①",298,1.6,"H",25],["①",299,1.6,"H",25],["①",300,1.0,"M",26],["①",301,1.0,"M",26],["①",302,1.0,"M",26],["①",303,1.0,"M",26],["①",304,1.0,"M",26],["①",305,1.0,"M",26],["①",306,1.0,"M",26],["①",307,1.0,"M",26],["①",308,1.0,"M",26],["①",309,1.0,"M",26],["①",310,1.0,"M",26],["①",311,1.0,"M",26],["①",312,1.0,"M",26],["①",313,1.0,"M",26],["①",314,1.0,"M",26],["①",315,1.0,"M",26],["②",10,0.6,"E",27],["②",11,0.6,"E",27],["②",12,0.6,"E",27],["②",13,1.0,"M",28],["②",14,1.0,"M",28],["②",15,1.0,"M",28],["②",16,1.0,"M",28],["②",17,1.0,"M",28],["②",18,1.0,"M",28],["②",19,1.0,"M",28],["②",20,1.0,"M",28],["②",21,1.0,"M",28],["②",22,1.0,"M",28],["②",23,1.0,"M",28],["②",24,1.0,"M",28],["②",25,1.0,"M",28],["②",26,1.0,"M",28],["②",27,1.0,"M",28],["②",28,1.0,"M",28],["②",29,1.0,"M",28],["②",30,1.0,"M",28],["②",31,1.0,"M",28],["②",32,1.0,"M",29],["②",33,1.0,"M",29],["②",34,1.0,"M",29],["②",35,1.0,"M",29],["②",36,1.0,"M",29],["②",37,1.0,"M",29],["②",38,1.0,"M",29],["②",39,1.0,"M",29],["②",40,1.0,"M",29],["②",41,1.0,"M",29],["②",42,1.6,"H",30],["②",43,1.6,"H",30],["②",44,1.6,"H",30],["②",45,1.6,"H",30],["②",46,1.6,"H",30],["②",47,1.6,"H",30],["②",48,1.6,"H",30],["②",49,1.6,"H",30],["②",50,1.6,"H",30],["②",51,1.6,"H",30],["②",52,1.6,"H",30],["②",53,1.6,"H",31],["②",54,1.6,"H",31],["②",55,1.6,"H",31],["②",56,1.6,"H",31],["②",57,1.6,"H",31],["②",58,1.6,"H",31],["②",59,1.6,"H",31],["②",60,1.6,"H",31],["②",61,1.6,"H",31],["②",62,1.6,"H",31],["②",63,1.6,"H",32],["②",64,1.6,"H",32],["②",65,1.6,"H",32],["②",66,1.6,"H",32],["②",67,1.6,"H",32],["②",68,1.6,"H",32],["②",69,1.6,"H",32],["②",70,1.6,"H",32],["②",71,1.6,"H",32],["②",72,1.6,"H",32],["②",73,1.6,"H",32],["②",74,1.6,"H",32],["②",75,1.6,"H",32],["②",76,1.6,"H",32],["②",77,1.6,"H",32],["②",78,1.6,"H",32],["②",79,1.6,"H",32],["②",80,1.6,"H",32],["②",81,1.0,"M",33],["②",82,1.0,"M",33],["②",83,1.0,"M",33],["②",84,1.0,"M",33],["②",85,1.0,"M",33],["②",86,1.0,"M",33],["②",87,1.0,"M",33],["②",88,1.0,"M",33],["②",89,1.0,"M",33],["②",90,1.0,"M",33],["②",91,1.6,"H",34],["②",92,1.6,"H",34],["②",93,1.6,"H",34],["②",94,1.6,"H",34],["②",95,1.6,"H",34],["②",96,1.6,"H",34],["②",97,1.6,"H",34],["②",98,1.6,"H",34],["②",99,1.6,"H",34],["②",100,1.6,"H",34],["②",101,1.6,"H",34],["②",102,1.6,"H",34],["②",103,1.6,"H",34],["②",104,1.6,"H",35],["②",105,1.6,"H",35],["②",106,1.6,"H",35],["②",107,1.6,"H",35],["②",108,1.6,"H",35],["②",109,1.6,"H",35],["②",110,1.6,"H",35],["②",111,1.6,"H",35],["②",112,1.6,"H",35],["②",113,1.6,"H",35],["②",114,1.6,"H",35],["②",115,1.6,"H",35],["②",116,1.6,"H",35],["②",117,1.6,"H",35],["②",118,1.6,"H",35],["②",119,1.6,"H",35],["②",120,1.6,"H",35],["②",121,1.6,"H",36],["②",122,1.6,"H",36],["②",123,1.6,"H",36],["②",124,1.6,"H",36],["②",125,1.6,"H",36],["②",126,1.6,"H",36],["②",127,1.6,"H",36],["②",128,1.6,"H",36],["②",129,1.6,"H",36],["②",130,1.6,"H",36],["②",131,1.6,"H",37],["②",132,1.6,"H",37],["②",133,1.6,"H",37],["②",134,1.6,"H",37],["②",135,1.6,"H",37],["②",136,1.6,"H",37],["②",137,1.6,"H",37],["②",138,1.6,"H",37],["②",139,1.6,"H",37],["②",140,1.6,"H",38],["②",141,1.6,"H",38],["②",142,1.6,"H",38],["②",143,1.6,"H",38],["②",144,1.6,"H",38],["②",145,1.6,"H",38],["②",146,1.6,"H",38],["②",147,1.6,"H",38],["②",148,1.6,"H",38],["②",149,1.6,"H",38],["②",150,1.6,"H",38],["②",151,1.6,"H",38],["②",152,1.6,"H",38],["②",153,1.6,"H",38],["②",154,1.6,"H",38],["②",155,1.6,"H",38],["②",156,1.6,"H",38],["②",157,1.6,"H",38],["②",158,1.0,"M",39],["②",159,1.0,"M",39],["②",160,1.0,"M",39],["②",161,1.0,"M",39],["②",162,1.0,"M",39],["②",163,1.0,"M",39],["②",164,1.0,"M",39],["②",165,1.0,"M",39],["②",166,1.0,"M",39],["②",167,1.0,"M",39],["②",168,1.0,"M",39],["②",169,1.0,"M",39],["②",170,1.0,"M",39],["②",171,1.0,"M",39],["②",172,1.0,"M",39],["②",173,1.0,"M",39],["②",174,1.0,"M",39],["②",175,1.0,"M",39],["②",176,1.0,"M",40],["②",177,1.0,"M",40],["②",178,1.0,"M",40],["②",179,1.0,"M",40],["②",180,1.0,"M",40],["②",181,1.0,"M",40],["②",182,1.0,"M",40],["②",183,1.0,"M",40],["②",184,1.0,"M",40],["②",185,1.0,"M",40],["②",186,1.0,"M",40],["②",187,1.0,"M",40],["②",188,1.0,"M",40],["②",189,1.0,"M",40],["②",190,1.0,"M",40],["②",191,1.0,"M",40],["②",192,1.0,"M",40],["②",193,1.0,"M",41],["②",194,1.0,"M",41],["②",195,1.0,"M",41],["②",196,1.0,"M",41],["②",197,1.0,"M",41],["②",198,1.0,"M",41],["②",199,1.0,"M",41],["②",200,1.0,"M",41],["②",201,1.0,"M",41],["②",202,1.0,"M",41],["②",203,1.0,"M",41],["②",204,1.0,"M",41],["②",205,1.0,"M",41],["②",206,1.0,"M",41],["②",207,1.0,"M",41],["②",208,1.6,"H",42],["②",209,1.6,"H",42],["②",210,1.6,"H",42],["②",211,1.6,"H",42],["②",212,1.6,"H",42],["②",213,1.6,"H",42],["②",214,1.6,"H",42],["②",215,1.6,"H",42],["②",216,1.6,"H",42],["②",217,1.6,"H",42],["②",218,1.6,"H",42],["②",219,1.6,"H",42],["②",220,1.6,"H",43],["②",221,1.6,"H",43],["②",222,1.6,"H",43],["②",223,1.6,"H",43],["②",224,1.6,"H",43],["②",225,1.6,"H",43],["②",226,1.6,"H",43],["②",227,1.6,"H",43],["②",228,1.6,"H",43],["②",229,1.6,"H",43],["②",230,1.6,"H",43],["②",231,1.6,"H",44],["②",232,1.6,"H",44],["②",233,1.6,"H",44],["②",234,1.6,"H",44],["②",235,1.6,"H",44],["②",236,1.6,"H",44],["②",237,1.6,"H",44],["②",238,1.6,"H",44],["②",239,1.6,"H",44],["②",240,1.6,"H",44],["②",241,1.6,"H",45],["②",242,1.6,"H",45],["②",243,1.6,"H",45],["②",244,1.6,"H",45],["②",245,1.6,"H",45],["②",246,1.6,"H",45],["②",247,1.6,"H",45],["②",248,1.6,"H",45],["②",249,1.6,"H",45],["②",250,1.0,"M",46],["②",251,1.0,"M",46],["②",252,1.0,"M",46],["②",253,1.0,"M",46],["②",254,1.0,"M",46],["②",255,1.0,"M",46],["②",256,1.0,"M",46],["②",257,1.0,"M",46],["②",258,1.0,"M",46],["②",259,1.0,"M",46],["②",260,1.0,"M",46],["②",261,1.0,"M",46],["②",262,1.0,"M",46],["②",263,1.0,"M",46],["②",264,1.0,"M",46],["②",265,1.0,"M",46],["②",266,1.0,"M",46],["②",267,1.0,"M",46],["②",268,1.0,"M",46],["②",269,1.0,"M",46],["③",10,1.0,"M",47],["③",11,1.0,"M",47],["③",12,1.0,"M",47],["③",13,1.0,"M",47],["③",14,1.0,"M",47],["③",15,1.0,"M",47],["③",16,1.0,"M",47],["③",17,1.0,"M",47],["③",18,1.6,"H",48],["③",19,1.6,"H",48],["③",20,1.6,"H",48],["③",21,1.6,"H",48],["③",22,1.6,"H",48],["③",23,1.6,"H",48],["③",24,1.6,"H",48],["③",25,1.6,"H",48],["③",26,1.6,"H",48],["③",27,1.6,"H",48],["③",28,1.6,"H",48],["③",29,1.6,"H",48],["③",30,1.6,"H",49],["③",31,1.6,"H",49],["③",32,1.6,"H",49],["③",33,1.6,"H",49],["③",34,1.6,"H",49],["③",35,1.6,"H",49],["③",36,1.6,"H",50],["③",37,1.6,"H",50],["③",38,1.6,"H",50],["③",39,1.6,"H",50],["③",40,1.6,"H",50],["③",41,1.6,"H",50],["③",42,1.6,"H",50],["③",43,1.6,"H",50],["③",44,1.6,"H",50],["③",45,1.6,"H",50],["③",46,1.6,"H",50],["③",47,1.6,"H",50],["③",48,1.6,"H",50],["③",49,1.6,"H",51],["③",50,1.6,"H",51],["③",51,1.6,"H",51],["③",52,1.6,"H",51],["③",53,1.6,"H",51],["③",54,1.6,"H",51],["③",55,1.6,"H",51],["③",56,1.6,"H",51],["③",57,1.6,"H",51],["③",58,1.6,"H",51],["③",59,1.6,"H",51],["③",60,1.6,"H",51],["③",61,1.6,"H",51],["③",62,0.6,"E",52],["③",63,0.6,"E",52],["③",64,0.6,"E",52],["③",65,0.6,"E",52],["③",66,0.6,"E",52],["③",67,0.6,"E",52],["③",68,0.6,"E",52],["③",69,0.6,"E",52],["③",70,0.6,"E",52],["③",71,1.0,"M",53],["③",72,1.0,"M",53],["③",73,1.0,"M",53],["③",74,1.0,"M",53],["③",75,1.0,"M",53],["③",76,1.0,"M",53],["③",77,1.0,"M",53],["③",78,1.0,"M",53],["③",79,0.6,"E",54],["③",80,0.6,"E",54],["③",81,0.6,"E",54],["③",82,0.6,"E",54],["③",83,0.6,"E",54],["③",84,0.6,"E",54],["③",85,0.6,"E",54],["③",86,1.0,"M",55],["③",87,1.0,"M",55],["③",88,1.0,"M",55],["③",89,1.0,"M",55],["③",90,1.0,"M",55],["③",91,1.0,"M",55],["③",92,1.0,"M",55],["③",93,1.0,"M",55],["③",94,1.0,"M",55],["③",95,1.0,"M",55],["③",96,1.0,"M",55],["③",97,1.0,"M",55],["③",98,1.0,"M",55],["③",99,1.6,"H",56],["③",100,1.6,"H",56],["③",101,1.6,"H",56],["③",102,1.6,"H",56],["③",103,1.6,"H",56],["③",104,1.6,"H",56],["③",105,1.6,"H",56],["③",106,1.6,"H",56],["③",107,1.6,"H",56],["③",108,1.6,"H",56],["③",109,1.6,"H",56],["③",110,1.6,"H",56],["③",116,0.6,"E",57],["③",117,0.6,"E",57],["③",118,0.6,"E",57],["③",119,0.6,"E",57],["③",120,0.6,"E",57],["③",121,0.6,"E",57],["③",122,0.6,"E",57],["③",123,0.6,"E",57],["③",124,1.6,"H",58],["③",125,1.6,"H",58],["③",126,1.6,"H",58],["③",127,1.6,"H",58],["③",128,1.6,"H",58],["③",129,1.6,"H",58],["③",130,1.6,"H",58],["③",131,1.6,"H",58],["③",132,1.6,"H",58],["③",133,1.6,"H",58],["③",134,1.6,"H",58],["③",135,1.6,"H",58],["③",136,1.0,"M",59],["③",137,1.0,"M",59],["③",138,1.0,"M",59],["③",139,1.0,"M",59],["③",140,1.0,"M",59],["③",141,1.0,"M",59],["③",142,1.0,"M",60],["③",143,1.0,"M",60],["③",144,1.0,"M",60],["③",145,1.0,"M",60],["③",146,1.0,"M",60],["③",147,1.0,"M",60],["③",148,1.0,"M",60],["③",149,1.0,"M",60],["③",150,1.0,"M",60],["③",151,1.0,"M",61],["③",152,1.0,"M",61],["③",153,1.0,"M",61],["③",154,1.0,"M",61],["③",155,1.0,"M",61],["③",156,1.0,"M",62],["③",157,1.0,"M",62],["③",158,1.0,"M",62],["③",159,1.0,"M",62],["③",160,1.0,"M",62],["③",161,1.0,"M",62],["③",162,1.0,"M",62],["③",163,1.0,"M",62],["③",164,0.6,"E",63],["③",165,0.6,"E",63],["③",166,0.6,"E",63],["③",167,0.6,"E",63],["③",168,0.6,"E",63],["③",169,0.6,"E",63],["③",170,0.6,"E",63],["③",171,0.6,"E",63],["③",172,0.6,"E",63],["③",173,0.6,"E",63],["③",174,0.6,"E",63],["③",175,0.6,"E",63],["③",176,0.6,"E",63],["③",177,0.6,"E",63],["③",178,1.0,"M",64],["③",179,1.0,"M",64],["③",180,1.0,"M",64],["③",181,1.0,"M",64],["③",182,0.6,"E",65],["③",183,0.6,"E",65],["③",184,0.6,"E",65],["③",185,0.6,"E",65],["③",186,0.6,"E",65],["③",187,0.6,"E",65],["③",188,0.6,"E",65],["③",189,0.6,"E",65],["③",190,0.6,"E",65],["③",191,0.6,"E",65],["③",192,0.6,"E",65],["③",193,0.6,"E",65],["③",194,0.6,"E",65],["③",195,0.6,"E",65],["③",196,0.6,"E",65],["③",197,0.6,"E",65],["③",198,0.6,"E",65],["③",199,0.6,"E",65],["③",200,0.6,"E",65],["③",201,0.6,"E",65],["③",202,1.0,"M",66],["③",203,1.0,"M",66],["③",204,1.0,"M",66],["③",205,1.0,"M",66],["③",206,1.0,"M",66],["③",207,1.0,"M",66],["③",208,1.0,"M",66],["③",209,1.0,"M",66],["③",210,1.0,"M",66],["③",211,1.0,"M",66],["③",212,1.0,"M",66],["③",213,1.0,"M",66],["③",214,1.0,"M",66],["③",215,1.0,"M",66],["③",216,1.0,"M",67],["③",217,1.0,"M",67],["③",218,1.0,"M",67],["③",219,1.0,"M",67],["③",220,1.0,"M",67],["③",221,1.0,"M",67],["③",222,1.0,"M",67],["③",223,1.0,"M",67],["③",224,1.0,"M",67],["③",225,1.0,"M",67],["③",226,1.0,"M",67],["③",227,1.0,"M",67],["③",228,1.0,"M",67],["③",229,1.0,"M",67],["③",230,1.0,"M",67],["③",231,1.0,"M",67],["③",232,1.0,"M",67],["③",233,1.0,"M",67],["③",234,1.6,"H",68],["③",235,1.6,"H",68],["③",236,1.6,"H",68],["③",237,1.6,"H",68],["③",238,1.6,"H",68],["③",239,1.6,"H",68],["③",240,1.6,"H",68],["③",241,1.6,"H",68],["③",242,1.6,"H",68],["③",243,1.6,"H",69],["③",244,1.6,"H",69],["③",245,1.6,"H",69],["③",246,1.6,"H",69],["③",247,1.6,"H",69],["③",248,1.6,"H",69],["③",249,1.6,"H",69],["③",250,1.6,"H",69],["③",251,1.6,"H",69],["③",252,1.6,"H",69],["③",253,1.6,"H",69],["③",254,1.6,"H",69],["③",255,1.6,"H",70],["③",256,1.6,"H",70],["③",257,1.6,"H",70],["③",258,1.6,"H",70],["③",259,1.6,"H",70],["③",260,1.6,"H",70],["③",261,1.6,"H",70],["③",262,1.6,"H",70],["③",263,1.6,"H",70],["③",264,1.6,"H",70],["③",265,1.6,"H",70],["③",266,1.0,"M",71],["③",267,1.0,"M",71],["③",268,1.0,"M",71],["③",269,1.0,"M",71],["③",270,1.0,"M",71],["③",271,1.0,"M",71],["③",272,1.0,"M",71],["③",273,1.0,"M",71],["③",274,1.0,"M",71],["③",275,1.0,"M",71],["③",276,1.0,"M",71],["③",277,1.0,"M",71],["③",278,1.0,"M",71],["③",279,1.0,"M",71],["③",280,1.0,"M",71],["④",10,1.6,"H",72],["④",11,1.6,"H",72],["④",12,1.6,"H",72],["④",13,1.6,"H",72],["④",14,1.6,"H",72],["④",15,1.6,"H",72],["④",16,1.6,"H",72],["④",17,1.6,"H",72],["④",18,1.6,"H",72],["④",19,1.6,"H",72],["④",20,1.6,"H",72],["④",21,1.6,"H",72],["④",22,1.6,"H",72],["④",23,1.6,"H",72],["④",24,1.6,"H",72],["④",25,1.6,"H",72],["④",26,1.6,"H",73],["④",27,1.6,"H",73],["④",28,1.6,"H",73],["④",29,1.6,"H",73],["④",30,1.6,"H",73],["④",31,1.6,"H",73],["④",32,1.6,"H",73],["④",33,1.6,"H",73],["④",34,1.6,"H",73],["④",35,1.6,"H",73],["④",36,1.6,"H",73],["④",37,1.6,"H",73],["④",38,1.6,"H",73],["④",39,1.6,"H",73],["④",40,1.6,"H",73],["④",41,1.0,"M",74],["④",42,1.0,"M",74],["④",43,1.0,"M",74],["④",44,1.0,"M",74],["④",45,1.0,"M",74],["④",46,1.0,"M",74],["④",47,1.0,"M",74],["④",48,1.0,"M",74],["④",49,1.0,"M",75],["④",50,1.0,"M",75],["④",51,1.0,"M",75],["④",52,1.0,"M",75],["④",53,1.0,"M",75],["④",54,1.0,"M",75],["④",55,1.0,"M",75],["④",56,1.0,"M",75],["④",57,1.0,"M",75],["④",58,1.0,"M",75],["④",59,1.0,"M",75],["④",60,1.0,"M",75],["④",61,1.0,"M",75],["④",62,1.0,"M",75],["④",63,1.0,"M",75],["④",64,1.0,"M",75],["④",65,1.0,"M",75],["④",66,1.0,"M",75],["④",67,1.0,"M",76],["④",68,1.0,"M",76],["④",69,1.0,"M",76],["④",70,1.0,"M",76],["④",71,1.0,"M",76],["④",72,1.0,"M",76],["④",73,1.0,"M",76],["④",74,1.0,"M",76],["④",75,1.0,"M",76],["④",76,1.0,"M",76],["④",77,1.0,"M",76],["④",78,1.0,"M",76],["④",79,1.0,"M",76],["④",80,1.0,"M",76],["④",81,1.0,"M",76],["④",82,1.0,"M",76],["④",83,1.0,"M",76],["④",84,1.0,"M",76],["④",85,1.0,"M",76],["④",86,1.0,"M",76],["④",87,1.0,"M",76],["④",88,1.0,"M",76],["④",89,1.0,"M",76],["④",90,1.0,"M",76],["④",91,1.0,"M",76],["④",92,1.0,"M",76],["④",93,1.0,"M",76],["④",94,1.6,"H",77],["④",95,1.6,"H",77],["④",96,1.6,"H",77],["④",97,1.6,"H",77],["④",98,1.6,"H",77],["④",99,1.6,"H",77],["④",100,1.6,"H",77],["④",101,1.6,"H",77],["④",102,1.6,"H",77],["④",103,1.6,"H",77],["④",104,1.6,"H",77],["④",105,1.6,"H",77],["④",106,1.6,"H",77],["④",107,1.6,"H",77],["④",108,1.6,"H",77],["④",109,1.6,"H",77],["④",110,1.6,"H",77],["④",111,1.6,"H",77],["④",112,1.6,"H",78],["④",113,1.6,"H",78],["④",114,1.6,"H",78],["④",115,1.6,"H",78],["④",116,1.6,"H",78],["④",117,1.6,"H",78],["④",118,1.6,"H",78],["④",119,1.6,"H",78],["④",120,1.6,"H",78],["④",121,1.6,"H",78],["④",122,1.6,"H",78],["④",123,1.6,"H",78],["④",124,1.0,"M",79],["④",125,1.0,"M",79],["④",126,1.0,"M",79],["④",127,1.0,"M",79],["④",128,1.0,"M",79],["④",129,1.0,"M",79],["④",130,1.0,"M",79],["④",131,1.0,"M",79],["④",132,1.0,"M",79],["④",133,1.0,"M",79],["④",134,1.0,"M",79],["④",135,1.0,"M",79],["④",136,1.0,"M",79],["④",137,1.0,"M",79],["④",138,1.0,"M",79],["④",139,1.0,"M",79],["④",140,1.0,"M",79],["④",141,1.0,"M",79],["④",142,1.0,"M",79],["④",143,1.0,"M",79],["④",144,0.6,"E",80],["④",145,0.6,"E",80],["④",146,0.6,"E",80],["④",147,0.6,"E",80],["④",148,0.6,"E",80],["④",149,0.6,"E",80],["④",150,0.6,"E",80],["④",151,0.6,"E",80],["④",152,0.6,"E",80],["④",153,0.6,"E",80],["④",154,1.0,"M",81],["④",155,1.0,"M",81],["④",156,1.0,"M",81],["④",157,1.0,"M",81],["④",158,1.0,"M",81],["④",159,1.0,"M",81],["④",160,1.0,"M",81],["④",161,1.0,"M",81],["④",162,1.0,"M",81],["④",163,1.0,"M",81],["④",164,1.0,"M",81],["④",165,1.0,"M",81],["④",166,1.0,"M",81],["④",167,1.6,"H",82],["④",168,1.6,"H",82],["④",169,1.6,"H",82],["④",170,1.6,"H",82],["④",171,1.6,"H",82],["④",172,1.6,"H",82],["④",173,1.6,"H",82],["④",174,1.6,"H",82],["④",175,1.6,"H",82],["④",176,1.6,"H",82],["④",177,1.6,"H",82],["④",178,1.6,"H",82],["④",179,1.6,"H",82],["④",180,1.6,"H",82],["④",181,1.6,"H",82],["④",182,1.6,"H",83],["④",183,1.6,"H",83],["④",184,1.6,"H",83],["④",185,1.6,"H",83],["④",186,1.6,"H",83],["④",187,1.6,"H",83],["④",188,1.6,"H",83],["④",189,1.6,"H",83],["④",190,1.6,"H",83],["④",191,1.6,"H",83],["④",192,1.6,"H",83],["④",193,1.6,"H",84],["④",194,1.6,"H",84],["④",195,1.6,"H",84],["④",196,1.6,"H",84],["④",197,1.6,"H",84],["④",198,1.6,"H",84],["④",199,1.6,"H",84],["④",200,1.6,"H",84],["④",201,1.6,"H",84],["④",202,1.6,"H",84],["④",203,1.0,"M",85],["④",204,1.0,"M",85],["④",205,1.0,"M",85],["④",206,1.0,"M",85],["④",207,1.0,"M",85],["④",208,1.0,"M",85],["④",209,1.0,"M",85],["④",210,1.0,"M",85],["④",211,1.0,"M",85],["④",212,1.6,"H",86],["④",213,1.6,"H",86],["④",214,1.6,"H",86],["④",215,1.6,"H",86],["④",216,1.6,"H",86],["④",217,1.6,"H",86],["④",218,1.6,"H",86],["④",219,1.6,"H",86],["④",220,1.6,"H",86],["④",221,1.6,"H",86],["④",222,1.6,"H",86],["④",223,1.6,"H",87],["④",224,1.6,"H",87],["④",225,1.6,"H",87],["④",226,1.6,"H",87],["④",227,1.6,"H",87],["④",228,1.6,"H",87],["④",229,1.6,"H",87],["④",230,1.6,"H",87],["④",231,1.0,"M",88],["④",232,1.0,"M",88],["④",233,1.0,"M",88],["④",234,1.0,"M",88],["④",235,1.0,"M",88],["④",236,1.0,"M",88],["④",237,1.0,"M",88],["④",238,1.0,"M",88],["④",239,1.0,"M",88],["④",240,1.0,"M",88],["④",241,1.0,"M",88],["④",242,1.0,"M",88],["④",243,1.0,"M",88],["④",244,1.0,"M",88],["④",245,1.0,"M",88],["④",246,1.0,"M",88],["④",247,1.0,"M",88],["④",248,1.0,"M",88],["④",249,1.0,"M",88],["④",250,1.0,"M",89],["④",251,1.0,"M",89],["④",252,1.0,"M",89],["④",253,1.0,"M",89],["④",254,1.0,"M",89],["④",255,1.0,"M",89],["④",256,1.0,"M",89],["④",257,1.0,"M",89],["④",258,1.0,"M",89],["④",259,1.0,"M",89],["④",260,1.0,"M",90],["④",261,1.0,"M",90],["④",262,1.0,"M",90],["④",263,1.0,"M",90],["④",264,1.0,"M",90],["④",265,1.0,"M",90],["④",266,1.0,"M",90],["④",267,1.0,"M",90],["④",268,1.0,"M",90],["④",269,1.0,"M",90],["④",270,1.0,"M",90],["④",271,1.0,"M",90],["④",272,1.0,"M",90],["④",273,1.6,"H",91],["④",274,1.6,"H",91],["④",275,1.6,"H",91],["④",276,1.6,"H",91],["④",277,1.6,"H",91],["④",278,1.6,"H",91],["④",279,1.6,"H",91],["④",280,1.6,"H",91],["④",281,1.6,"H",91],["④",282,1.6,"H",91],["④",283,1.6,"H",91],["④",284,1.6,"H",91],["④",285,1.6,"H",91],["④",286,1.6,"H",91],["④",287,1.6,"H",91],["④",288,0.6,"E",92],["④",289,0.6,"E",92],["④",290,0.6,"E",92],["④",291,0.6,"E",92],["④",292,0.6,"E",92],["④",293,0.6,"E",92],["④",294,0.6,"E",92],["④",295,0.6,"E",92],["④",296,0.6,"E",92],["④",297,0.6,"E",92],["④",298,0.6,"E",92],["④",299,0.6,"E",92],["④",300,0.6,"E",92],["④",301,0.6,"E",92],["④",302,1.0,"M",93],["④",303,1.0,"M",93],["④",304,1.0,"M",93],["④",305,1.0,"M",93],["④",306,1.0,"M",93],["④",307,1.0,"M",93],["④",308,1.0,"M",93],["④",309,1.0,"M",93],["④",310,1.0,"M",93],["④",311,1.0,"M",93],["④",312,1.0,"M",93],["④",313,1.0,"M",93],["④",314,1.0,"M",93],["④",315,1.0,"M",93],["④",316,0.6,"E",94],["④",317,0.6,"E",94],["④",318,0.6,"E",94],["④",319,0.6,"E",94],["④",320,0.6,"E",94],["④",321,0.6,"E",94],["④",322,0.6,"E",94],["④",323,0.6,"E",94],["④",324,1.6,"H",95],["④",325,1.6,"H",95],["④",326,1.6,"H",95],["④",327,1.6,"H",95],["④",328,1.6,"H",95],["④",329,1.6,"H",95],["④",330,1.6,"H",95],["④",331,1.6,"H",95],["④",332,1.6,"H",95],["④",333,1.6,"H",95],["④",334,1.6,"H",96],["④",335,1.6,"H",96],["④",336,1.6,"H",96],["④",337,1.6,"H",96],["④",338,1.6,"H",96],["④",339,1.6,"H",96],["④",340,1.6,"H",96],["④",341,1.6,"H",96],["④",342,1.6,"H",96],["④",343,1.0,"M",97],["④",344,1.0,"M",97],["④",345,1.0,"M",97],["④",346,1.0,"M",97],["④",347,1.0,"M",97],["④",348,1.0,"M",97],["④",349,1.0,"M",97],["④",350,1.0,"M",97],["④",351,1.0,"M",97],["④",352,1.0,"M",97],["④",353,1.0,"M",97],["④",354,1.0,"M",97],["④",355,1.0,"M",97],["④",356,1.0,"M",97],["④",357,1.0,"M",97],["④",358,1.0,"M",97],["④",359,1.0,"M",97],["⑤",10,1.0,"M",98],["⑤",11,1.0,"M",98],["⑤",12,1.0,"M",98],["⑤",13,1.0,"M",98],["⑤",14,1.0,"M",98],["⑤",15,1.0,"M",98],["⑤",16,1.0,"M",98],["⑤",17,1.0,"M",98],["⑤",18,1.0,"M",98],["⑤",19,1.0,"M",98],["⑤",20,1.0,"M",98],["⑤",21,1.0,"M",98],["⑤",22,1.0,"M",98],["⑤",23,1.0,"M",99],["⑤",24,1.0,"M",99],["⑤",25,1.0,"M",99],["⑤",26,1.0,"M",99],["⑤",27,1.0,"M",99],["⑤",28,1.0,"M",99],["⑤",29,1.0,"M",99],["⑤",30,1.0,"M",99],["⑤",31,1.0,"M",99],["⑤",32,1.0,"M",99],["⑤",33,1.0,"M",99],["⑤",34,1.0,"M",99],["⑤",35,1.0,"M",99],["⑤",36,1.0,"M",99],["⑤",37,1.0,"M",99],["⑤",38,1.0,"M",99],["⑤",39,1.0,"M",99],["⑤",40,1.0,"M",99],["⑤",41,1.0,"M",99],["⑤",42,1.0,"M",99],["⑤",43,1.6,"H",100],["⑤",44,1.6,"H",100],["⑤",45,1.6,"H",100],["⑤",46,1.6,"H",100],["⑤",47,1.6,"H",100],["⑤",48,1.6,"H",100],["⑤",49,1.6,"H",100],["⑤",50,1.6,"H",100],["⑤",51,1.6,"H",100],["⑤",52,1.6,"H",100],["⑤",53,1.6,"H",100],["⑤",54,1.6,"H",101],["⑤",55,1.6,"H",101],["⑤",56,1.6,"H",101],["⑤",57,1.6,"H",101],["⑤",58,1.6,"H",101],["⑤",59,1.6,"H",101],["⑤",60,1.6,"H",101],["⑤",61,1.6,"H",101],["⑤",62,1.6,"H",101],["⑤",63,1.6,"H",101],["⑤",64,1.6,"H",102],["⑤",65,1.6,"H",102],["⑤",66,1.6,"H",102],["⑤",67,1.6,"H",102],["⑤",68,1.6,"H",102],["⑤",69,1.6,"H",102],["⑤",70,1.6,"H",102],["⑤",71,1.6,"H",102],["⑤",72,1.6,"H",102],["⑤",73,1.6,"H",102],["⑤",74,1.6,"H",103],["⑤",75,1.6,"H",103],["⑤",76,1.6,"H",103],["⑤",77,1.6,"H",103],["⑤",78,1.6,"H",103],["⑤",79,1.6,"H",103],["⑤",80,1.6,"H",103],["⑤",81,1.6,"H",103],["⑤",82,1.6,"H",103],["⑤",83,1.6,"H",103],["⑤",84,1.0,"M",104],["⑤",85,1.0,"M",104],["⑤",86,1.0,"M",104],["⑤",87,1.0,"M",104],["⑤",88,1.0,"M",104],["⑤",89,1.0,"M",104],["⑤",90,1.0,"M",104],["⑤",91,1.0,"M",104],["⑤",92,1.0,"M",104],["⑤",93,1.0,"M",104],["⑤",94,1.0,"M",104],["⑤",95,1.0,"M",104],["⑤",96,1.0,"M",104],["⑤",97,1.0,"M",104],["⑤",98,1.0,"M",104],["⑤",99,1.0,"M",104],["⑤",100,1.0,"M",104],["⑤",101,1.0,"M",104],["⑤",102,1.0,"M",105],["⑤",103,1.0,"M",105],["⑤",104,1.0,"M",105],["⑤",105,1.0,"M",105],["⑤",106,1.0,"M",105],["⑤",107,1.0,"M",105],["⑤",108,1.0,"M",105],["⑤",109,1.0,"M",105],["⑤",110,1.0,"M",105],["⑤",111,1.0,"M",106],["⑤",112,1.0,"M",106],["⑤",113,1.0,"M",106],["⑤",114,1.0,"M",106],["⑤",115,1.0,"M",106],["⑤",116,1.0,"M",106],["⑤",117,1.0,"M",106],["⑤",118,1.0,"M",106],["⑤",119,1.6,"H",107],["⑤",120,1.6,"H",107],["⑤",121,1.6,"H",107],["⑤",122,1.6,"H",107],["⑤",123,1.6,"H",107],["⑤",124,1.6,"H",107],["⑤",125,1.6,"H",107],["⑤",126,1.6,"H",107],["⑤",127,1.6,"H",107],["⑤",128,1.6,"H",107],["⑤",129,1.6,"H",107],["⑤",130,1.6,"H",107],["⑤",131,1.6,"H",107],["⑤",132,1.0,"M",108],["⑤",133,1.0,"M",108],["⑤",134,1.0,"M",108],["⑤",135,1.0,"M",108],["⑤",136,1.0,"M",108],["⑤",137,1.0,"M",108],["⑤",138,1.0,"M",108],["⑤",139,1.0,"M",108],["⑤",140,1.0,"M",108],["⑤",141,1.0,"M",108],["⑤",142,1.0,"M",108],["⑤",143,1.0,"M",108],["⑤",144,1.0,"M",108],["⑤",145,1.0,"M",108],["⑤",146,1.0,"M",108],["⑤",147,1.0,"M",108],["⑤",148,1.0,"M",108],["⑤",149,1.0,"M",108],["⑤",150,1.0,"M",108],["⑤",151,1.0,"M",108],["⑤",152,0.6,"E",109],["⑤",153,0.6,"E",109],["⑤",154,0.6,"E",109],["⑤",155,0.6,"E",109],["⑤",156,0.6,"E",109],["⑤",157,0.6,"E",109],["⑤",158,0.6,"E",109],["⑤",159,0.6,"E",109],["⑤",160,0.6,"E",109],["⑤",161,0.6,"E",109],["⑤",162,0.6,"E",109],["⑤",163,0.6,"E",109],["⑤",164,0.6,"E",109],["⑤",165,0.6,"E",109],["⑤",166,1.0,"M",110],["⑤",167,1.0,"M",110],["⑤",168,1.0,"M",110],["⑤",169,1.0,"M",110],["⑤",170,1.0,"M",110],["⑤",171,1.0,"M",110],["⑤",172,1.0,"M",110],["⑤",173,1.0,"M",110],["⑤",174,1.0,"M",110],["⑤",175,1.0,"M",110],["⑤",176,1.0,"M",110],["⑤",177,1.0,"M",110],["⑤",178,1.0,"M",110],["⑤",179,1.0,"M",110],["⑤",180,1.0,"M",110],["⑤",181,1.0,"M",110],["⑤",182,1.0,"M",110],["⑤",183,1.0,"M",110],["⑤",184,1.0,"M",110],["⑤",185,1.0,"M",110],["⑤",186,1.0,"M",111],["⑤",187,1.0,"M",111],["⑤",188,1.0,"M",111],["⑤",189,1.0,"M",111],["⑤",190,1.0,"M",111],["⑤",191,1.0,"M",111],["⑤",192,1.0,"M",111],["⑤",193,1.0,"M",111],["⑤",194,1.0,"M",111],["⑤",195,1.0,"M",111],["⑤",196,1.0,"M",111],["⑤",197,1.0,"M",112],["⑤",198,1.0,"M",112],["⑤",199,1.0,"M",112],["⑤",200,1.0,"M",112],["⑤",201,1.0,"M",112],["⑤",202,1.0,"M",112],["⑤",203,1.0,"M",112],["⑤",204,1.0,"M",112],["⑤",205,1.0,"M",112],["⑤",206,1.0,"M",112],["⑤",207,1.0,"M",112],["⑤",208,1.0,"M",112],["⑤",209,1.0,"M",112],["⑤",210,1.0,"M",112],["⑤",211,1.0,"M",112],["⑤",212,1.6,"H",113],["⑤",213,1.6,"H",113],["⑤",214,1.6,"H",113],["⑤",215,1.6,"H",113],["⑤",216,1.6,"H",113],["⑤",217,1.6,"H",113],["⑤",218,1.6,"H",113],["⑤",219,1.6,"H",113],["⑤",220,1.6,"H",113],["⑤",221,1.6,"H",113],["⑤",222,1.6,"H",113],["⑤",223,1.6,"H",113],["⑤",224,1.6,"H",113],["⑤",225,1.6,"H",114],["⑤",226,1.6,"H",114],["⑤",227,1.6,"H",114],["⑤",228,1.6,"H",114],["⑤",229,1.6,"H",114],["⑤",230,1.6,"H",114],["⑤",231,1.6,"H",114],["⑤",232,1.6,"H",114],["⑤",233,1.6,"H",114],["⑤",234,1.6,"H",114],["⑤",235,1.6,"H",114],["⑤",236,1.6,"H",114],["⑤",237,1.6,"H",114],["⑤",238,1.6,"H",115],["⑤",239,1.6,"H",115],["⑤",240,1.6,"H",115],["⑤",241,1.6,"H",115],["⑤",242,1.6,"H",115],["⑤",243,1.6,"H",115],["⑤",244,1.6,"H",115],["⑤",245,1.6,"H",115],["⑤",246,1.6,"H",115],["⑤",247,1.6,"H",115],["⑤",248,1.6,"H",115],["⑤",249,1.6,"H",115],["⑤",250,1.6,"H",115],["⑤",251,1.0,"M",116],["⑤",252,1.0,"M",116],["⑤",253,1.0,"M",116],["⑤",254,1.0,"M",116],["⑤",255,1.0,"M",116],["⑤",256,1.0,"M",116],["⑤",257,1.0,"M",116],["⑤",258,1.0,"M",116],["⑤",259,1.0,"M",116],["⑤",260,1.0,"M",116],["⑤",261,1.0,"M",116],["⑤",262,1.0,"M",116],["⑤",263,1.0,"M",116],["⑤",264,1.0,"M",116],["⑤",265,1.0,"M",116],["⑤",266,1.0,"M",116],["⑤",267,1.0,"M",116],["⑤",268,1.0,"M",116],["⑤",269,1.0,"M",116],["⑤",270,1.0,"M",116],["⑤",271,0.6,"E",117],["⑤",272,0.6,"E",117],["⑤",273,0.6,"E",117],["⑤",274,0.6,"E",117],["⑤",275,0.6,"E",117],["⑤",276,0.6,"E",117],["⑤",277,0.6,"E",117],["⑤",278,0.6,"E",117],["⑤",279,0.6,"E",117],["⑤",280,0.6,"E",117],["⑤",281,0.6,"E",117],["⑤",282,0.6,"E",117],["⑤",283,0.6,"E",117],["⑤",284,0.6,"E",117],["⑤",285,0.6,"E",117],["⑤",286,0.6,"E",117],["⑤",287,0.6,"E",117],["⑤",288,0.6,"E",117],["⑤",289,0.6,"E",117],["⑤",290,0.6,"E",117],["⑤",291,0.6,"E",117],["⑤",292,0.6,"E",117],["⑤",293,0.6,"E",117],["⑤",294,0.6,"E",117],["⑤",295,0.6,"E",117],["⑤",296,0.6,"E",117],["⑤",297,0.6,"E",117],["⑥",10,1.0,"M",118],["⑥",11,1.0,"M",118],["⑥",12,1.0,"M",118],["⑥",13,1.0,"M",118],["⑥",14,1.0,"M",118],["⑥",15,1.0,"M",118],["⑥",16,1.0,"M",118],["⑥",17,1.0,"M",118],["⑥",18,1.0,"M",118],["⑥",19,0.6,"E",119],["⑥",20,0.6,"E",119],["⑥",21,0.6,"E",119],["⑥",22,0.6,"E",119],["⑥",23,0.6,"E",119],["⑥",24,0.6,"E",119],["⑥",25,0.6,"E",119],["⑥",26,0.6,"E",119],["⑥",27,0.6,"E",119],["⑥",28,0.6,"E",119],["⑥",29,0.6,"E",119],["⑥",30,0.6,"E",119],["⑥",31,0.6,"E",119],["⑥",32,0.6,"E",119],["⑥",33,0.6,"E",119],["⑥",34,0.6,"E",119],["⑥",35,0.6,"E",120],["⑥",36,0.6,"E",120],["⑥",37,0.6,"E",120],["⑥",38,0.6,"E",120],["⑥",39,0.6,"E",120],["⑥",40,0.6,"E",120],["⑥",41,0.6,"E",120],["⑥",42,0.6,"E",120],["⑥",43,0.6,"E",120],["⑥",44,0.6,"E",120],["⑥",45,0.6,"E",120],["⑥",46,0.6,"E",120],["⑥",47,0.6,"E",120],["⑥",48,0.6,"E",120],["⑥",49,0.6,"E",120],["⑥",50,0.6,"E",120],["⑥",51,0.6,"E",120],["⑥",52,0.6,"E",120],["⑥",53,0.6,"E",120],["⑥",54,0.6,"E",120],["⑥",55,0.6,"E",120],["⑥",56,0.6,"E",120],["⑥",57,0.6,"E",120],["⑥",58,1.6,"H",121],["⑥",59,1.6,"H",121],["⑥",60,1.6,"H",121],["⑥",61,1.6,"H",121],["⑥",62,1.6,"H",121],["⑥",63,1.6,"H",121],["⑥",64,1.6,"H",121],["⑥",65,1.6,"H",121],["⑥",66,1.6,"H",121],["⑥",67,1.6,"H",121],["⑥",68,1.6,"H",121],["⑥",69,1.6,"H",122],["⑥",70,1.6,"H",122],["⑥",71,1.6,"H",122],["⑥",72,1.6,"H",122],["⑥",73,1.6,"H",122],["⑥",74,1.6,"H",122],["⑥",75,1.6,"H",122],["⑥",76,1.6,"H",122],["⑥",77,1.6,"H",122],["⑥",78,1.6,"H",122],["⑥",79,1.6,"H",122],["⑥",80,1.0,"M",123],["⑥",81,1.0,"M",123],["⑥",82,1.0,"M",123],["⑥",83,1.0,"M",123],["⑥",84,1.0,"M",123],["⑥",85,1.0,"M",123],["⑥",86,1.0,"M",123],["⑥",87,1.0,"M",123],["⑥",88,1.0,"M",123],["⑥",89,1.0,"M",123],["⑥",90,1.0,"M",123],["⑥",91,1.6,"H",124],["⑥",92,1.6,"H",124],["⑥",93,1.6,"H",124],["⑥",94,1.6,"H",124],["⑥",95,1.6,"H",124],["⑥",96,1.6,"H",124],["⑥",97,1.6,"H",124],["⑥",98,1.6,"H",124],["⑥",99,1.6,"H",124],["⑥",100,1.6,"H",124],["⑥",101,1.6,"H",124],["⑥",102,1.6,"H",124],["⑥",103,1.6,"H",124],["⑥",104,1.6,"H",124],["⑥",105,1.6,"H",124],["⑥",106,1.6,"H",125],["⑥",107,1.6,"H",125],["⑥",108,1.6,"H",125],["⑥",109,1.6,"H",125],["⑥",110,1.6,"H",125],["⑥",111,1.6,"H",125],["⑥",112,1.6,"H",125],["⑥",113,1.6,"H",125],["⑥",114,1.6,"H",125],["⑥",115,1.6,"H",125],["⑥",116,1.6,"H",125],["⑥",117,1.6,"H",125],["⑥",118,1.6,"H",125],["⑥",119,1.6,"H",125],["⑥",120,1.6,"H",125],["⑥",121,1.6,"H",126],["⑥",122,1.6,"H",126],["⑥",123,1.6,"H",126],["⑥",124,1.6,"H",126],["⑥",125,1.6,"H",126],["⑥",126,1.6,"H",126],["⑥",127,1.6,"H",126],["⑥",128,1.6,"H",126],["⑥",129,1.6,"H",126],["⑥",130,1.6,"H",126],["⑥",131,1.6,"H",126],["⑥",132,1.6,"H",126],["⑥",133,1.6,"H",126],["⑥",134,1.6,"H",126],["⑥",135,1.6,"H",126],["⑥",136,0.6,"E",127],["⑥",137,0.6,"E",127],["⑥",138,0.6,"E",127],["⑥",139,0.6,"E",127],["⑥",140,0.6,"E",127],["⑥",141,0.6,"E",127],["⑥",142,0.6,"E",128],["⑥",143,0.6,"E",128],["⑥",144,0.6,"E",128],["⑥",145,0.6,"E",128],["⑥",146,0.6,"E",128],["⑥",147,0.6,"E",128],["⑥",148,0.6,"E",128],["⑥",149,0.6,"E",128],["⑥",150,0.6,"E",128],["⑥",151,0.6,"E",128],["⑥",152,0.6,"E",129],["⑥",153,0.6,"E",129],["⑥",154,0.6,"E",129],["⑥",155,0.6,"E",129],["⑥",156,0.6,"E",129],["⑥",157,0.6,"E",129],["⑥",158,0.6,"E",129],["⑥",159,0.6,"E",129],["⑥",160,0.6,"E",129],["⑥",161,0.6,"E",129],["⑥",162,0.6,"E",129],["⑥",163,0.6,"E",129],["⑥",164,0.6,"E",129],["⑥",165,0.6,"E",129],["⑥",166,0.6,"E",129],["⑥",167,1.0,"M",130],["⑥",168,1.0,"M",130],["⑥",169,1.0,"M",130],["⑥",170,1.0,"M",130],["⑥",171,1.0,"M",130],["⑥",172,1.0,"M",130],["⑥",173,1.0,"M",130],["⑥",174,1.0,"M",130],["⑥",175,1.0,"M",130],["⑥",176,1.0,"M",130],["⑥",177,1.0,"M",130],["⑥",178,1.0,"M",130],["⑥",179,1.0,"M",130],["⑥",180,1.0,"M",130],["⑥",181,1.0,"M",130],["⑥",182,1.0,"M",130],["⑥",183,1.0,"M",130],["⑥",184,1.0,"M",130],["⑥",185,1.0,"M",130],["⑥",186,1.6,"H",131],["⑥",187,1.6,"H",131],["⑥",188,1.6,"H",131],["⑥",189,1.6,"H",131],["⑥",190,1.6,"H",131],["⑥",191,1.6,"H",131],["⑥",192,1.6,"H",131],["⑥",193,1.6,"H",131],["⑥",194,1.6,"H",131],["⑥",195,1.6,"H",131],["⑥",196,1.6,"H",131],["⑥",197,1.6,"H",131],["⑥",198,1.6,"H",131],["⑥",199,1.6,"H",131],["⑥",200,1.6,"H",131],["⑥",201,1.6,"H",131],["⑥",202,1.0,"M",132],["⑥",203,1.0,"M",132],["⑥",204,1.0,"M",132],["⑥",205,1.0,"M",132],["⑥",206,1.0,"M",132],["⑥",207,1.0,"M",132],["⑥",208,1.0,"M",132],["⑥",209,1.0,"M",132],["⑥",210,1.0,"M",132],["⑥",211,1.0,"M",132],["⑥",212,1.0,"M",132],["⑥",213,1.0,"M",132],["⑥",214,1.0,"M",132],["⑥",215,1.0,"M",132],["⑥",216,1.0,"M",132],["⑥",217,1.0,"M",132],["⑥",218,1.0,"M",132],["⑥",219,1.0,"M",132],["⑥",220,1.0,"M",132],["⑥",221,1.0,"M",132],["⑥",222,1.0,"M",132],["⑥",223,1.0,"M",132],["⑥",224,1.0,"M",133],["⑥",225,1.0,"M",133],["⑥",226,1.0,"M",133],["⑥",227,1.0,"M",133],["⑥",228,1.0,"M",133],["⑥",229,1.0,"M",133],["⑥",230,1.0,"M",133],["⑥",231,1.0,"M",133],["⑥",232,1.0,"M",133],["⑥",233,1.0,"M",133],["⑥",234,1.0,"M",133],["⑥",235,1.0,"M",133],["⑥",236,1.0,"M",133],["⑥",237,1.0,"M",133],["⑥",238,1.0,"M",133],["⑥",239,1.0,"M",133],["⑥",240,1.0,"M",133],["⑥",241,1.0,"M",133],["⑥",242,1.0,"M",133],["⑥",243,1.0,"M",133],["⑥",244,1.0,"M",134],["⑥",245,1.0,"M",134],["⑥",246,1.0,"M",134],["⑥",247,1.0,"M",134],["⑥",248,1.0,"M",134],["⑥",249,1.0,"M",134],["⑥",250,1.0,"M",134],["⑥",251,1.0,"M",134],["⑥",252,1.0,"M",134],["⑥",253,1.0,"M",134],["⑥",254,1.0,"M",134],["⑥",255,1.0,"M",134],["⑥",256,1.0,"M",134],["⑥",257,1.0,"M",134],["⑥",258,1.0,"M",134],["⑥",259,1.0,"M",134],["⑥",260,1.0,"M",134],["⑥",261,1.0,"M",134],["⑥",262,1.0,"M",134],["⑥",263,1.0,"M",134],["⑥",264,0.6,"E",135],["⑥",265,0.6,"E",135],["⑥",266,0.6,"E",135],["⑥",267,0.6,"E",135],["⑥",268,0.6,"E",135],["⑥",269,0.6,"E",135],["⑥",270,0.6,"E",135],["⑥",271,0.6,"E",135],["⑥",272,0.6,"E",135],["⑥",273,0.6,"E",135],["⑥",274,0.6,"E",135],["⑥",275,0.6,"E",135],["⑥",276,0.6,"E",135],["⑥",277,0.6,"E",135]],"secs":[["①","01 구성물질·화학상식"],["①","01 탄수화물"],["①","01 지질"],["①","01 단백질"],["①","02 효소 특징"],["①","02 효소 억제·조절"],["①","03 세포구조·원심분리"],["①","03 세포막"],["①","03 세포골격"],["①","03 핵"],["①","03 리보솜·ER·골지"],["①","03 리소좀~연접"],["①","04 대사·ATP"],["①","04 영양 방법"],["①","05 광합성 개요"],["①","05 명반응"],["①","05 캘빈회로"],["①","05 C4·CAM"],["①","06 호흡 개요"],["①","06 해당·TCA"],["①","06 발효"],["①","06 포도당신생·PPP"],["①","06 전자전달계"],["①","07 원핵 대사"],["①","07 지질·단백질 대사"],["①","08 막수송"],["①","08 소낭수송"],["②","01 유전물질 실험"],["②","01 핵산 구조"],["②","01 DNA·염색체"],["②","02 DNA 복제 (1/2)"],["②","02 DNA 복제 (2/2)"],["②","02 전사"],["②","02 RNA 종류"],["②","02 번역"],["②","03 세균 발현조절"],["②","03 진핵 발현조절 (1/2)"],["②","03 진핵 발현조절 (2/2)"],["②","03 전사인자·전사후"],["②","04 돌연변이"],["②","04 염색체 변이·전이인자"],["②","04 DNA 수복"],["②","05 클로닝·PCR (1/2)"],["②","05 클로닝·PCR (2/2)"],["②","05 서열분석·블롯 (1/2)"],["②","05 서열분석·블롯 (2/2)"],["②","05 RFLP·형질전환"],["③","P3-01 멘델·확률"],["③","P3-01 멘델리즘 확장"],["③","P3-01 X연관·가계도"],["③","P3-01 연관·교차 (1/2)"],["③","P3-01 연관·교차 (2/2)"],["③","P3-02 생명기원·진화론"],["③","P3-02 진화 요인"],["③","P3-02 지구역사·증거"],["③","P3-02 분자진화"],["③","P3-02 하디-바인베르크"],["③","분류01 분류학 총론"],["③","분류01 계통학"],["③","분류01 종분화"],["③","분류01 원생생물"],["③","분류01 생활사 다양성"],["③","분류01 균계"],["③","분류01 식물계"],["③","분류01 동물 분류 기준"],["③","분류01 동물의 문"],["③","미생물02 원핵생물 특징"],["③","미생물02 배양·생장·항생물질"],["③","미생물02 세균 유전자 재조합"],["③","미생물02 바이러스 특징·파지 (1/2)"],["③","미생물02 바이러스 특징·파지 (2/2)"],["③","미생물02 동물바이러스 도입·방출"],["④","01 세포 간 신호전달 (1/2)"],["④","01 세포 간 신호전달 (2/2)"],["④","01 시상하부·뇌하수체·GH"],["④","01 갑상선·부갑상선·부신"],["④","01 물질대사·체온"],["④","02 뉴런·막전위"],["④","02 시냅스"],["④","02 중추·말초신경"],["④","03 조직·감각 개요"],["④","03 감각수용기 종류"],["④","03 시각"],["④","03 골격근 (1/2)"],["④","03 골격근 (2/2)"],["④","03 평활근·심근"],["④","04 심혈관·전기활성"],["④","04 심장주기"],["④","04 혈관·혈압"],["④","04 혈액·응고"],["④","05 호흡 운동"],["④","05 기체교환·운반"],["④","06 소화계·위"],["④","06 소장·흡수"],["④","06 간·다른 동물"],["④","07 신장·오줌 생성 (1/2)"],["④","07 신장·오줌 생성 (2/2)"],["④","07 항상성·삼투조절"],["⑤","면역 개요·면역세포"],["⑤","내재면역"],["⑤","T세포 면역 (1/2)"],["⑤","T세포 면역 (2/2)"],["⑤","B세포·항체 (1/2)"],["⑤","B세포·항체 (2/2)"],["⑤","자가면역·이식·혈액형"],["⑤","발생01 체세포분열"],["⑤","발생01 감수분열"],["⑤","발생01 세포주기 조절"],["⑤","발생02 세포사멸·암"],["⑤","발생03 생식 개요"],["⑤","발생03 생식세포·호르몬"],["⑤","발생04 수정"],["⑤","발생04 난할·초기발생"],["⑤","발생04 발생 분석 (1/3)"],["⑤","발생04 발생 분석 (2/3)"],["⑤","발생04 발생 분석 (3/3)"],["⑤","발생04 배엽 분화"],["⑤","발생04 포유류 발생"],["⑥","식물01 생식"],["⑥","식물01 종자·조직"],["⑥","식물01 뿌리·줄기·잎"],["⑥","식물02 수송·기공 (1/2)"],["⑥","식물02 수송·기공 (2/2)"],["⑥","식물02 무기염류"],["⑥","식물02 호르몬 (1/2)"],["⑥","식물02 호르몬 (2/2)"],["⑥","식물02 빛·광주기"],["⑥","식물02 스트레스"],["⑥","생태01 동물 행동"],["⑥","생태01 생태계 구조"],["⑥","생태01 에너지·물질순환"],["⑥","생태01 개체군"],["⑥","생태01 개체군 상호작용"],["⑥","생태01 군락 (1/2)"],["⑥","생태01 군락 (2/2)"],["⑥","생태02 환경생태"]],"days":[["2026-11-16","—",0,["PART2 강의"]],["2026-11-17","—",0,["PART2 강의"]],["2026-11-18","5h",0,["PART2 남은 강의"]],["2026-11-19","PART2 강의",0,[]],["2026-11-20","PART2 강의",0,[]],["2026-11-21","PART2 강의",0,[]],["2026-11-22","PART2 강의",0,[]],["2026-11-23","PART2 완강 🎉",0,[]],["2026-11-24","—",0,[]],["2026-11-25","5h",3,["문제편 이번 주 단원 2h"]],["2026-11-26","2.5h",2,["인출 스터디 30분"]],["2026-11-27","4h · 16시 학원",0,["문제편 이번 주 단원 2h","오답 정리 1h","노트 보강 1h"]],["2026-11-28","6h",4,["이번 주 백지 정리 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2026-11-29","오전 학원 · 휴식",0,[]],["2026-11-30","2h",1.5,["밤 Claude 인출 20분"]],["2026-12-01","2.5h",2.5,[]],["2026-12-02","5h",3,["문제편 이번 주 단원 2h"]],["2026-12-03","2.5h",2,["인출 스터디 30분"]],["2026-12-04","4h · 16시 학원",0,["문제편 이번 주 단원 2h","오답 정리 1h","노트 보강 1h"]],["2026-12-05","6h",4,["이번 주 백지 정리 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2026-12-06","오전 학원 · 휴식",0,[]],["2026-12-07","2h",1.5,["밤 Claude 인출 20분"]],["2026-12-08","2.5h",2.5,[]],["2026-12-09","5h",3,["문제편 이번 주 단원 2h"]],["2026-12-10","2.5h",2,["인출 스터디 30분"]],["2026-12-11","4h · 16시 학원",0,["문제편 이번 주 단원 2h","오답 정리 1h","노트 보강 1h"]],["2026-12-12","출근 → 기말 대비",0,["노트 키워드 15분 (Claude)"]],["2026-12-13","오전 학원 · 휴식",0,[]],["2026-12-14","기말 대비",0,["노트 키워드 15분 (Claude)"]],["2026-12-15","기말",0,["노트 키워드 15분 (Claude)"]],["2026-12-16","기말",0,["노트 키워드 15분 (Claude)"]],["2026-12-17","기말",0,["노트 키워드 15분 (Claude)"]],["2026-12-18","5h · 16시 학원",3,["문제편 이번 주 단원 2h"]],["2026-12-19","5h (출근 후)",3.5,["문제편 이번 주 단원 1h","이번 주 누적 인출(Claude) 30분"]],["2026-12-20","오전 학원 · 휴식",0,[]],["2026-12-21","9h",7,["문제편 이번 주 단원 2h"]],["2026-12-22","9h",7,["문제편 이번 주 단원 2h"]],["2026-12-23","제주 여행 ✈️",0,[]],["2026-12-24","제주 여행 ✈️",0,[]],["2026-12-25","제주 여행 ✈️",0,[]],["2026-12-26","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2026-12-27","오전 학원 · 휴식",0,[]],["2026-12-28","9h",7,["문제편 이번 주 단원 2h"]],["2026-12-29","9h",7,["문제편 이번 주 단원 2h"]],["2026-12-30","9h",7,["문제편 이번 주 단원 2h"]],["2026-12-31","9h",7,["문제편 이번 주 단원 2h"]],["2027-01-01","5h · 16시 학원",1,["오답 2h","문제편 이번 주 단원 2h"]],["2027-01-02","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-01-03","오전 학원 · 휴식",0,[]],["2027-01-04","알바 → 오후 5h",4.5,["교육학 맛보기 강의 30분"]],["2027-01-05","알바 → 오후 5h",4.5,["교육학 맛보기 강의 30분"]],["2027-01-06","알바 → 오후 5h",4.5,["교육학 맛보기 강의 30분"]],["2027-01-07","알바 → 오후 5h",4.5,["교육학 맛보기 강의 30분"]],["2027-01-08","알바 → 2h · 학원",0,["문제편 이번 주 단원 1h","교육학 강사 결정"]],["2027-01-09","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-01-10","오전 학원 · 휴식",0,[]],["2027-01-11","9h",6,["교육학 기본 강의 2h","문제편 이번 주 단원 1h"]],["2027-01-12","여행 ✈️",0,[]],["2027-01-13","여행 ✈️",0,[]],["2027-01-14","여행 ✈️",0,[]],["2027-01-15","5h · 16시 학원",1,["기출 1회독 2027학년도 2h (답안 손으로)","문제편 이번 주 단원 2h"]],["2027-01-16","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-01-17","오전 학원 · 휴식",0,[]],["2027-01-18","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-19","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-20","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-21","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-22","5h · 16시 학원",1,["기출 2026 2h (답안 손으로)","문제편 이번 주 단원 2h"]],["2027-01-23","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-01-24","오전 학원 · 휴식",0,[]],["2027-01-25","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-26","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-27","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-28","9h",5.5,["교육학 기본 강의 2h","생교론 맛보기·교육과정 읽기 0.5h","문제편 이번 주 단원 1h"]],["2027-01-29","5h · 16시 학원",1,["기출 2025 2h (답안 손으로)","문제편 이번 주 단원 2h"]],["2027-01-30","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-01-31","오전 학원 · 휴식",0,[]],["2027-02-01","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-02","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-03","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-04","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-05","5h · 16시 학원",1,["기출 2024 2h (답안 손으로)","문제편 이번 주 단원 2h"]],["2027-02-06","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-02-07","오전 학원 · 휴식",0,[]],["2027-02-08","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-09","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-10","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-11","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-12","5h · 16시 학원",1,["기출 2023 2h (답안 손으로)","문제편 이번 주 단원 2h"]],["2027-02-13","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-02-14","오전 학원 · 휴식",0,[]],["2027-02-15","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-16","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-17","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-18","9h",5,["교육학 강의 1.5h","생교론 기본 강의 1.5h","문제편 이번 주 단원 1h"]],["2027-02-19","5h · 16시 학원",1,["기출 2022 2h (답안 손으로)","문제편 이번 주 단원 2h"]],["2027-02-20","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-02-21","오전 학원 · 휴식",0,[]],["2027-02-22","모고 스탭 · 합숙",0,["전자기기 X — 종이 노트 들고 가면 키워드만 훑기"]],["2027-02-23","모고 스탭 · 합숙",0,["전자기기 X — 종이 노트 들고 가면 키워드만 훑기"]],["2027-02-24","모고 스탭 · 합숙",0,["전자기기 X — 종이 노트 들고 가면 키워드만 훑기"]],["2027-02-25","모고 스탭 · 합숙",0,["전자기기 X — 종이 노트 들고 가면 키워드만 훑기"]],["2027-02-26","5h · 16시 학원",0,["스탭 동안 밀린 것 정리","문제편 이번 주 단원 2h"]],["2027-02-27","9h",6,["문제편 이번 주 단원 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-02-28","오전 학원 · 휴식",0,[]],["2027-03-01","2h",1.5,["밤 Claude 인출 20분"]],["2027-03-02","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-03-03","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-03-04","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-03-05","4h · 16시 학원",0,["기출 2021·2020 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-03-06","6h",2.5,["교육학 남은 기본 강의 마무리 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-03-07","오전 학원 · 휴식",0,[]],["2027-03-08","2h",1.5,["밤 Claude 인출 20분"]],["2027-03-09","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-03-10","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-03-11","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-03-12","4h · 16시 학원",0,["기출 2019 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-03-13","6h",2.5,["교육학 남은 기본 강의 마무리 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-03-14","오전 학원 · 휴식",0,[]],["2027-03-15","2h",1.5,["밤 Claude 인출 20분"]],["2027-03-16","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-03-17","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-03-18","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-03-19","4h · 16시 학원",0,["기출 2018  기출 1회독 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-03-20","6h",2.5,["교육학 기본 완강 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-03-21","오전 학원 · 휴식",0,[]],["2027-03-22","2h",1.5,["밤 Claude 인출 20분"]],["2027-03-23","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-03-24","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-03-25","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-03-26","4h · 16시 학원",0,["기출 2회독: 주제별로 묶어서 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-03-27","6h",2.5,["교육학 요약: 교육과정 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-03-28","오전 학원 · 휴식",0,[]],["2027-03-29","2h",1.5,["밤 Claude 인출 20분"]],["2027-03-30","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-03-31","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-04-01","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-04-02","4h · 16시 학원",0,["기출 주제별 (분자) 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-04-03","6h",2.5,["교육학 교육과정 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-04-04","오전 학원 · 휴식",0,[]],["2027-04-05","2h",1.5,["밤 Claude 인출 20분"]],["2027-04-06","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-04-07","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-04-08","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-04-09","4h · 16시 학원",0,["기출 주제별 (유전·분류) 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-04-10","6h",2.5,["교육학 교육평가 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-04-11","오전 학원 · 휴식",0,[]],["2027-04-12","2h",1.5,["밤 Claude 인출 20분"]],["2027-04-13","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-04-14","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-04-15","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-04-16","중간 대비(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-04-17","중간 대비(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-04-18","오전 학원 · 휴식",0,[]],["2027-04-19","중간 대비(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-04-20","중간고사(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-04-21","중간고사(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-04-22","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-04-23","4h · 16시 학원",0,["기출 주제별 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-04-24","6h",2.5,["교육학 교육행정 1.5h","생교론 1h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-04-25","오전 학원 · 휴식",0,[]],["2027-04-26","2h",1.5,["밤 Claude 인출 20분"]],["2027-04-27","2.5h",0.5,["생교론 기본 강의 2h"]],["2027-04-28","5h",2.5,["생교론 1h","문제편 이번 주 단원 1.5h"]],["2027-04-29","2.5h",0.5,["생교론 1.5h","인출 스터디 30분"]],["2027-04-30","4h · 16시 학원",0,["기출 주제별  기출 2회독 2h (답안 손으로)","오답 1h","교육학 1h"]],["2027-05-01","3h",0,["오답·X 문제 2h","주간 인출(Claude) 1h"]],["2027-05-02","오전 학원 · 휴식",0,[]],["2027-05-03","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-04","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-05","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-06","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-07","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-08","3h",0,["오답·X 문제 2h","주간 인출(Claude) 1h"]],["2027-05-09","오전 학원 · 휴식",0,[]],["2027-05-10","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-11","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-12","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-13","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-14","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-15","3h",0,["오답·X 문제 2h","주간 인출(Claude) 1h"]],["2027-05-16","오전 학원 · 휴식",0,[]],["2027-05-17","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-18","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-19","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-20","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-21","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-22","3h",0,["오답·X 문제 2h","주간 인출(Claude) 1h"]],["2027-05-23","오전 학원 · 휴식",0,[]],["2027-05-24","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-25","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-26","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-27","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-28","교생 · 1h",0,["X 표시 문제 다시 or 생교론 단원명 15분"]],["2027-05-29","3h",0,["오답·X 문제 2h","주간 인출(Claude) 1h"]],["2027-05-30","오전 학원 · 휴식",0,[]],["2027-05-31","5h",2,["문풀 강의 2h","생교론 1h"]],["2027-06-01","5h",2,["교육학 1h","생교론 1h","인출 스터디"]],["2027-06-02","6h",4,["문풀 강의 2h"]],["2027-06-03","5h",3,["교육학 1h","생교론 1h"]],["2027-06-04","6h",2,["기출 1개년 2h (답안)","오답 2h"]],["2027-06-05","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-06-06","휴식",0,["푹 쉬기"]],["2027-06-07","5h",2,["문풀 강의 2h","생교론 1h"]],["2027-06-08","5h",2,["교육학 1h","생교론 1h","인출 스터디"]],["2027-06-09","6h",4,["문풀 강의 2h"]],["2027-06-10","5h",3,["교육학 1h","생교론 1h"]],["2027-06-11","6h",2,["기출 1개년 2h (답안)","오답 2h"]],["2027-06-12","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-06-13","휴식",0,["푹 쉬기"]],["2027-06-14","5h",2,["문풀 강의 2h","생교론 1h"]],["2027-06-15","5h",2,["교육학 1h","생교론 1h","인출 스터디"]],["2027-06-16","6h",4,["문풀 강의 2h"]],["2027-06-17","5h",3,["교육학 1h","생교론 1h"]],["2027-06-18","6h",2,["기출 1개년 2h (답안)","오답 2h"]],["2027-06-19","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h · 버퍼"]],["2027-06-20","휴식",0,["푹 쉬기"]],["2027-06-21","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-06-22","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-06-23","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-06-24","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-06-25","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-06-26","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-06-27","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-06-28","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-06-29","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-06-30","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-01","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-02","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-07-03","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-07-04","5h",2,["이번 주 오답·약점 2h","버퍼: 밀린 진도"]],["2027-07-05","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-06","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-07","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-08","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-09","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-07-10","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-07-11","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-07-12","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-13","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-14","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-15","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-16","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-07-17","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-07-18","5h",2,["이번 주 오답·약점 2h","버퍼: 밀린 진도"]],["2027-07-19","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-20","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-21","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-22","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-23","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-07-24","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-07-25","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-07-26","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-27","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-28","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-07-29","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-07-30","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-07-31","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-08-01","5h",2,["이번 주 오답·약점 2h","버퍼: 밀린 진도"]],["2027-08-02","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-03","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-04","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-05","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-06","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-08-07","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-08-08","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-08-09","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-10","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-11","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-12","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-13","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-08-14","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-08-15","5h",2,["이번 주 오답·약점 2h","버퍼: 밀린 진도"]],["2027-08-16","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-17","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-18","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-19","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-20","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-08-21","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-08-22","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-08-23","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-24","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-25","9h",5,["문풀 강의 2h","생교론 심화 2h"]],["2027-08-26","9h",5,["교육학 2h","인출 스터디 · 오답 2h"]],["2027-08-27","9h",3,["기출 1개년 2h (답안)","오답 2h","교육학 논술 1편 2h"]],["2027-08-28","9h",6,["생교론 심화 2h","주간 누적 인출(Claude) 1h"]],["2027-08-29","5h",2,["이번 주 오답·약점 2h","버퍼: 밀린 진도"]],["2027-08-30","4h",2.5,["생교론 1.5h"]],["2027-08-31","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-09-01","5h",3.5,["생교론 1.5h"]],["2027-09-02","4h",3,["교육학 1h","인출 스터디"]],["2027-09-03","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-09-04","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-09-05","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-09-06","4h",2.5,["생교론 1.5h"]],["2027-09-07","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-09-08","5h",3.5,["생교론 1.5h"]],["2027-09-09","4h",3,["교육학 1h","인출 스터디"]],["2027-09-10","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-09-11","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-09-12","5h",2,["모고 오답 · 약점 단원","주간 누적 인출(Claude) 1h"]],["2027-09-13","4h",2.5,["생교론 1.5h"]],["2027-09-14","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-09-15","5h",3.5,["생교론 1.5h"]],["2027-09-16","4h",3,["교육학 1h","인출 스터디"]],["2027-09-17","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-09-18","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-09-19","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-09-20","4h",2.5,["생교론 1.5h"]],["2027-09-21","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-09-22","5h",3.5,["생교론 1.5h"]],["2027-09-23","4h",3,["교육학 1h","인출 스터디"]],["2027-09-24","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-09-25","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-09-26","5h",2,["모고 오답 · 약점 단원","주간 누적 인출(Claude) 1h"]],["2027-09-27","4h",2.5,["생교론 1.5h"]],["2027-09-28","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-09-29","5h",3.5,["생교론 1.5h"]],["2027-09-30","4h",3,["교육학 1h","인출 스터디"]],["2027-10-01","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-10-02","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-10-03","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-10-04","4h",2.5,["생교론 1.5h"]],["2027-10-05","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-10-06","5h",3.5,["생교론 1.5h"]],["2027-10-07","4h",3,["교육학 1h","인출 스터디"]],["2027-10-08","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-10-09","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-10-10","5h",2,["모고 오답 · 약점 단원","주간 누적 인출(Claude) 1h"]],["2027-10-11","4h",2.5,["생교론 1.5h"]],["2027-10-12","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-10-13","5h",3.5,["생교론 1.5h"]],["2027-10-14","4h",3,["교육학 1h","인출 스터디"]],["2027-10-15","중간 대비(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-10-16","중간 대비(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-10-17","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-10-18","중간 대비(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-10-19","중간고사(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-10-20","중간고사(예상)",0,["노트 키워드 15분 (Claude)"]],["2027-10-21","4h",3,["교육학 1h","인출 스터디"]],["2027-10-22","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-10-23","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-10-24","5h",2,["모고 오답 · 약점 단원","주간 누적 인출(Claude) 1h"]],["2027-10-25","4h",2.5,["생교론 1.5h"]],["2027-10-26","4h",2.5,["교육학 1h","생교론 0.5h"]],["2027-10-27","5h",3.5,["생교론 1.5h"]],["2027-10-28","4h",3,["교육학 1h","인출 스터디"]],["2027-10-29","6h",0,["전공 모의고사 A·B 실전 3h","오답 3h"]],["2027-10-30","8h",4,["교육학 60분 모고","생교론 문풀 2h"]],["2027-10-31","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-11-01","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-02","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-03","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-04","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-05","6h",0,["전공 모고 + 오답"]],["2027-11-06","8h",0,["실전 시간표 모고 09:00~14:20 + 오답"]],["2027-11-07","5h",0,["1·4·7일 복습 · 오답","주간 누적 인출(Claude)"]],["2027-11-08","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-09","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-10","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-11","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-12","6h",0,["전공 모고 + 오답"]],["2027-11-13","8h",0,["실전 시간표 모고 09:00~14:20 + 오답"]],["2027-11-14","완전 휴식",0,["2주에 한 번 쉬는 날"]],["2027-11-15","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-16","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-17","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-18","6h",4,["교육학 파이널 1h","생교론 노트 1h"]],["2027-11-19","6h",0,["전공 모고 + 오답"]],["2027-11-20","8h",0,["실전 시간표 모고 09:00~14:20 + 오답"]],["2027-11-21","5h",0,["1·4·7일 복습 · 오답","주간 누적 인출(Claude)"]],["2027-11-22","4h",3,["교육학·생교론 키워드"]],["2027-11-23","4h",3,["교육학·생교론 키워드"]],["2027-11-24","4h",3,["교육학·생교론 키워드"]],["2027-11-25","4h",3,["교육학·생교론 키워드"]],["2027-11-26","3h",0,["시험장 자료 · 준비물 · 일찍 자기"]],["2027-11-27","시험",0,["1차 시험 (예상일)"]],["2027-11-28","휴식",0,[]]],"rounds":[["2회독","2026-12-01","2027-01-11"],["3회독","2027-01-15","2027-02-20"],["4회독","2027-02-26","2027-06-12"],["5회독","2027-06-14","2027-07-10"],["6회독","2027-07-12","2027-08-03"],["7회독","2027-08-04","2027-08-24"],["8회독","2027-08-25","2027-09-23"],["9회독","2027-09-25","2027-10-30"],["10회독","2027-11-01","2027-11-14"],["11회독","2027-11-15","2027-11-26"]],"coarse":["10회독","11회독","9회독"],"pace":[13,15,17,19,21,23,25,27,29,31],"start":"2026-12-01","startPos":304};
+const {units:U, secs:SECS, days:DAYS, rounds:ROUNDS, coarse:COARSE, pace:PACE} = DATA;
+const N = U.length, RN = ROUNDS.map(r=>r[0]);
+const CW=[0]; for(const u of U) CW.push(CW[CW.length-1]+u[2]);
+const DI = {}; DAYS.forEach((d,i)=>DI[d[0]]=i);
+const START = '2026-12-01', EXAM='2027-11-27';
+const VOLS = ['①','②','③','④','⑤','⑥'];
+const WD = ['일','월','화','수','목','금','토'];
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d=parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const diffDays = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const clampDate = s => s<DAYS[0][0]?DAYS[0][0]:(s>DAYS[DAYS.length-1][0]?DAYS[DAYS.length-1][0]:s);
+let TODAY = iso(new Date());
+
+const SB=[0]; for(let i=1;i<N;i++) if(U[i][4]!==U[i-1][4]) SB.push(i); SB.push(N);
+const SEC_END={}; U.forEach((u,i)=>SEC_END[u[4]]=i+1);
+function snapNear(eff){ let best=0,bd=1e18; for(const b of SB){ const dd=Math.abs(CW[b]-eff); if(dd<bd){bd=dd;best=b;} } return best; }
+const nextB=i=>{ for(const b of SB) if(b>i) return b; return N; };
+const secName=i=>SECS[U[Math.min(i,N-1)][4]][1];
+function idxAt(eff){ let lo=0,hi=CW.length; while(lo<hi){const m=(lo+hi)>>1; if(CW[m]<eff-1e-9) lo=m+1; else hi=m;} return Math.min(N,lo); }
+
+function plan(log){
+  log=log.filter(e=>e.date>=START).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const alloc={}, actual={}, warn=[]; let ri=0,pos=(DATA.startPos||0),last=null;
+  for(const e of log){
+    const r=RN.indexOf(e.round); if(r<0) continue;
+    const s=(r===ri)?pos:0;
+    actual[e.date]={round:e.round,s,e:Math.max(s,e.end),full:e.full!==false};
+    ri=r; pos=Math.max(s,e.end); last=e.date;
+    if(pos>=N){ri++;pos=0;}
+  }
+  let free = last?addDays(last,1):START;
+  if(TODAY>free) free=TODAY;
+  for(let k=ri;k<ROUNDS.length;k++){
+    const name=ROUNDS[k][0]; let end=ROUNDS[k][2];
+    const pick=()=>DAYS.filter(d=>d[0]>=free&&d[0]<=end&&d[2]>0);
+    let win=pick(), kk=k;
+    while(!win.length&&kk+1<ROUNDS.length){kk++; end=ROUNDS[kk][2]; win=pick();}
+    const p0=(k===ri)?pos:0;
+    const tot=win.reduce((a,d)=>a+d[2],0); if(tot<=0) break;
+    const need=CW[N]-CW[p0], base=tot*PACE[Math.min(k,PACE.length-1)];
+    const ratio=base?need/base:9;
+    if(ratio>1.2&&!COARSE.includes(name)) warn.push({name,ratio,end});
+    let cum=0, cur=p0;
+    for(const d of win){
+      if(cur>=N) break;
+      cum+=d[2]; const b=CW[p0]+cum/tot*need;
+      let e=snapNear(b); if(e<=cur) e=nextB(cur);
+      alloc[d[0]]={round:name,s:cur,e}; cur=e;
+    }
+    free=addDays(end,1);
+  }
+  return {alloc,actual,warn,ri,pos,last};
+}
+
+function fmtRange(s,e){
+  const out=[]; let i=s;
+  while(i<e){
+    const v=U[i][0]; let j=i; while(j+1<e&&U[j+1][0]===v) j++;
+    const sa=SECS[U[i][4]][1], sb=SECS[U[j][4]][1], n=U[j][4]-U[i][4]+1;
+    out.push(`${v} ${sa===sb?sa:sa+' ~ '+sb}${n>1?` (${n}단원)`:''}${U[i][4]===U[i>0?i-1:i][4]&&i>0&&U[i-1][0]===v?' 이어서':''}`);
+    i=j+1;
+  }
+  return out.join(' / ');
+}
+function progText(r){
+  if(r.e<=r.s) return '총론 진도 없음';
+  if(COARSE.includes(r.round)){
+    const vs=[]; for(let i=r.s;i<r.e;i++){ if(!vs.includes(U[i][0])) vs.push(U[i][0]); }
+    return `${vs.join('')}권 노트 훑기 · 키워드 백지 (흐름만)`;
+  }
+  let h=0,ez=0; const n=r.e-r.s; for(let i=r.s;i<r.e;i++){ if(U[i][3]==='H') h++; else if(U[i][3]==='E') ez++; }
+  return fmtRange(r.s,r.e)+(h*2>=n?' ★집중':(ez*2>n?' · 가볍게':''));
+}
+function unitIndex(vol,page){
+  let c=-1; for(let i=0;i<N;i++){ if(U[i][0]===vol&&U[i][1]<=page) c=i; }
+  return c<0?null:c+1;
+}
+const volPages = v => { const ps=U.filter(u=>u[0]===v).map(u=>u[1]); return [ps[0], ps[ps.length-1]+1]; };
+
+/* ---------- state ---------- */
+let state={log:[],checks:{},time:{},extra:{}};
+let P=plan(state.log);
+let sel=clampDate(TODAY), month=sel.slice(0,7), tab='day';
+let db=null, ref=null, writing=false, queued=false, canWrite=true;
+
+function items(date){
+  const d=DAYS[DI[date]]; if(!d) return [];
+  const out=[], act=P.actual[date], al=P.alloc[date];
+  if(act) out.push({key:'c',kind:'',text:`총론 ${act.round}`,done:act.e>act.s,partial:act.e>act.s&&!act.full,isC:true});
+  else if(al) out.push({key:'c',kind:'',text:`총론 ${al.round}`,done:false,isC:true});
+  const ck=state.checks[date]||{};
+  d[3].forEach((t,i)=>out.push({key:'t'+i,kind:'',text:t,done:!!ck['t'+i]}));
+  return out;
+}
+const tmOf=(date,key)=>((state.time[date]||{})[key]||0);
+const dayMin=date=>Object.values(state.time[date]||{}).reduce((a,b)=>a+b,0);
+const hm=m=>{ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h?(r?`${h}시간 ${r}분`:`${h}시간`):`${r}분`; };
+const hmShort=m=>{ m=Math.round(m); const h=Math.floor(m/60), r=m%60; return h?`${h}h${r?String(r).padStart(2,'0'):''}`:`${r}m`; };
+function labelOf(date,key){
+  if(key==='etc') return '기타 공부';
+  if(key==='edu') return '교육학';
+  if(key==='c') return '총론 복습';
+  if(key.startsWith('x:')){ const x=(state.extra[date]||[]).find(e=>'x:'+e.id===key); return x?x.text:'추가 공부'; }
+  const it=items(date).find(i=>i.key===key); if(!it) return key==='c'?'총론':'할 일';
+  return it.text;
+}
+function addTime(date,key,min){
+  if(min<=0) return;
+  const t={...(state.time[date]||{})}; t[key]=Math.round(((t[key]||0)+min)*10)/10;
+  state.time={...state.time,[date]:t}; save();
+}
+function statusOf(date){
+  const its=items(date); if(!its.length) return null;
+  const done=its.filter(i=>i.done).length, full=its.every(i=>i.done&&!i.partial);
+  if(full) return 'ok'; if(done>0) return 'part';
+  return date<TODAY?'bad':null;
+}
+const MK={ok:'✔',part:'△',bad:'✗'};
+const shaded = d => /교생|시험|기말|합숙/.test(d[1]);
+
+/* ---------- render ---------- */
+const $=id=>document.getElementById(id);
+function renderTop(){
+  const dd=diffDays(TODAY,EXAM);
+  $('dday').innerHTML = dd>0?`D-${dd}<small>1차 11/27</small>`:(dd===0?'D-DAY':'수고했어요');
+  const cur=ROUNDS[Math.min(P.ri,ROUNDS.length-1)];
+  const pct=P.ri>=ROUNDS.length?100:Math.round(CW[P.pos]/CW[N]*100);
+  const left=diffDays(TODAY,cur[2]);
+  let h=`<div class="nm">총론 ${cur[0]}</div><div class="dl">마감 ${+cur[2].slice(5,7)}/${+cur[2].slice(8)} · ${left>=0?left+'일 남음':'마감 지남'}</div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="meta">${pct}% · ${P.pos<N?'다음 시작: '+U[P.pos][0]+' '+secName(P.pos):'완료'}</div>`;
+  if(P.warn.length){
+    const w=P.warn[0];
+    h+=`<div class="warn" style="grid-column:1/-1">⚠ ${w.name}이(가) 빠듯해요 — 평소 속도의 ${w.ratio.toFixed(1)}배가 필요해요 (${+w.end.slice(5,7)}/${+w.end.slice(8)}까지). 주말에 조금 더 하거나 Claude에게 마감 조정을 부탁하세요.</div>`;
+  }
+  const dow=(parse(TODAY).getDay()+6)%7; let wk=0; for(let i=0;i<=dow;i++) wk+=dayMin(addDays(TODAY,-i));
+  // 이번 주 목표
+  const mon=addDays(TODAY,-dow); const groups=[]; let wTot=0,wDone=0;
+  for(let i=0;i<7;i++){ const ds=addDays(mon,i); const a=P.actual[ds], r=a||P.alloc[ds]; if(!r||r.e<=r.s) continue;
+    const w=CW[r.e]-CW[r.s]; wTot+=w; if(a) wDone+=w;
+    const g=groups[groups.length-1]; if(g&&g.round===r.round){ g.s=Math.min(g.s,r.s); g.e=Math.max(g.e,r.e); } else groups.push({round:r.round,s:r.s,e:r.e}); }
+  if(groups.length){
+    const wp=Math.round(wDone/wTot*100);
+    const goal=groups.map(g=>`${groups.length>1?g.round+' ':''}${COARSE.includes(g.round)?'노트 흐름 훑기':fmtRange(g.s,g.e)}`).join(' / ');
+    h+=`<div class="wk"><div class="wkh"><b>이번 주 목표</b><span>${wp}% 완료</span></div><div class="bar sm"><i style="width:${wp}%"></i></div><div class="wkg"></div></div>`;
+    var goalText=goal;
+  }
+  h+=`<div class="meta" style="margin-top:2px">⏱ 오늘 ${hm(dayMin(TODAY))} · 이번 주 ${hm(wk)}</div>`;
+  $('roundCard').innerHTML=h;
+  const wg=$('roundCard').querySelector('.wkg'); if(wg) wg.textContent=goalText;
+}
+function renderDay(){
+  const d=DAYS[DI[sel]], dt=parse(sel);
+  $('dt').innerHTML=`<b>${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})</b><span>${sel===TODAY?'오늘':(sel<TODAY?diffDays(sel,TODAY)+'일 전':diffDays(TODAY,sel)+'일 뒤')}</span>`;
+  $('prev').disabled=DI[sel]===0; $('next').disabled=DI[sel]===DAYS.length-1;
+  $('hours').textContent=d[1]==='—'?'PART2 강의':d[1];
+  const st=statusOf(sel);
+  $('status').innerHTML=st?`<span class="stat ${st}">${MK[st]} ${{ok:'완료',part:'일부 완료',bad:'미완료'}[st]}</span>`:'';
+  const its=items(sel), ul=$('items'); ul.innerHTML='';
+  if(!its.length){ ul.innerHTML=`<li class="empty">${/휴식/.test(d[1])?'쉬는 날이에요. 푹 쉬기 ☕':'할 일 없음'}</li>`; }
+  for(const it of its){
+    const li=document.createElement('li'); li.className='ir'; const b=document.createElement('button');
+    b.className='it'; b.setAttribute('role','checkbox'); b.setAttribute('aria-checked',it.done);
+    const lock = sel>TODAY;
+    if(lock) b.style.cursor='default';
+    b.innerHTML=`<span class="box">${it.done?'✓':''}</span><span class="lbl">${it.kind?`<span class="kind">${it.kind}</span>`:''}<span class="main"></span></span>`;
+    b.querySelector('.main').textContent=it.text;
+    if(it.partial){const s=document.createElement('span');s.className='badge';s.textContent='일부';b.querySelector('.main').append(s);}
+    b.onclick=()=>{ if(lock){flash('앞으로의 날은 체크할 수 없어요');return;} toggle(sel,it); };
+    li.append(b);
+    const m=tmOf(sel,it.key); if(m){ const c=document.createElement('span'); c.className='tm'; c.textContent='⏱ '+hm(m); li.append(c); }
+    if(sel===TODAY&&it.isC){ const p=document.createElement('button'); p.className='play'; p.textContent='▶'; p.setAttribute('aria-label','총론 복습 타이머 시작'); p.onclick=()=>startFor('c'); li.append(p); }
+    ul.append(li);
+  }
+  const dm=dayMin(sel); $('dayTime').hidden=!dm; $('dayTime').textContent='⏱ '+hm(dm);
+  renderExtras();
+  // log box
+  const lb=$('logbox'); const act=P.actual[sel], al=P.alloc[sel];
+  lb.hidden = sel>TODAY;
+  $('lUndo').hidden=!act;
+  const rIdx = act?RN.indexOf(act.round):Math.min(P.ri,ROUNDS.length-1);
+  $('lRound').innerHTML=RN.map((n,i)=>`<option value="${n}" ${i===rIdx?'selected':''}>${n}</option>`).join('');
+  let defU = act?act.e:(al?al.e:P.pos);
+  defU=Math.max(1,Math.min(N,defU));
+  const v=U[defU-1][0];
+  $('lVol').innerHTML=VOLS.map(x=>`<option ${x===v?'selected':''}>${x}권</option>`).join('');
+  fillSecs(U[defU-1][4]);
+  $('logHint').textContent = act ? `기록됨: ${progText(act)}` : (al?`오늘 계획: ${al.round} ${U[al.e-1][0]} ${secName(al.e-1)}까지. 다르게 했으면 끝낸 단원을 골라 주세요.`:'끝낸 단원을 고르면 그 다음 단원부터 다시 나눠요.');
+}
+function fillSecs(selSi){
+  const v=$('lVol').value.replace('권','');
+  const opts=SECS.map((s,i)=>[s,i]).filter(([s])=>s[0]===v);
+  if(selSi==null||SECS[selSi][0]!==v) selSi=opts[opts.length-1][1];
+  $('lSec').innerHTML=opts.map(([s,i])=>`<option value="${i}" ${i===selSi?'selected':''}>${s[1]}</option>`).join('');
+}
+function renderCal(){
+  const [y,m]=month.split('-').map(Number);
+  $('mTitle').textContent=`${y}년 ${m}월`;
+  $('mPrev').disabled = month<=DAYS[0][0].slice(0,7);
+  $('mNext').disabled = month>=DAYS[DAYS.length-1][0].slice(0,7);
+  const first=new Date(y,m-1,1), lead=(first.getDay()+6)%7, dim=new Date(y,m,0).getDate();
+  let h=['월','화','수','목','금','토','일'].map(w=>`<div class="wd">${w}</div>`).join('');
+  let d0=1; while(d0<=dim&&!DI.hasOwnProperty(`${month}-${String(d0).padStart(2,'0')}`)) d0++;
+  const rowStart = Math.floor((lead+d0-1)/7)*7;
+  for(let p=rowStart;p<lead;p++) h+=`<div class="cell out"></div>`;
+  for(let dn=Math.max(1,rowStart-lead+1);dn<=dim;dn++){
+    const ds=`${month}-${String(dn).padStart(2,'0')}`, d=DAYS[DI[ds]];
+    if(!d){ h+=`<div class="cell out"></div>`; continue; }
+    const st=statusOf(ds), r=P.actual[ds]||P.alloc[ds];
+    const cls=['cell']; if(shaded(d)) cls.push('shade'); if(/휴식/.test(d[1])&&!d[3].length) cls.push('rest');
+    if(ds===TODAY) cls.push('today'); if(ds===sel) cls.push('sel');
+    const lab = r ? (COARSE.includes(r.round)?r.round+' 흐름':`${U[r.s][0]} ${secName(r.s).replace(/^(P\d+-)?\d+\s/,'')}`) : (/휴식/.test(d[1])?'휴식':d[1].replace(/ ·.*/,''));
+    h+=`<button class="${cls.join(' ')}" data-d="${ds}"><span class="n">${dn}<span class="mk ${st||''}">${st?MK[st]:''}</span></span><span class="r">${lab}</span>${dayMin(ds)?`<span class="hm">⏱ ${hmShort(dayMin(ds))}</span>`:''}</button>`;
+  }
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('button.cell').forEach(b=>b.onclick=()=>{sel=b.dataset.d; setTab('day');});
+}
+function render(){ P=plan(state.log); renderTop(); if(tab==='day') renderDay(); else if(tab==='cal') renderCal(); else renderTimer(); renderMini(); }
+function setTab(t){ tab=t; for(const [k,id] of [['day','tabDay'],['timer','tabTimer'],['cal','tabCal']]) $(id).setAttribute('aria-selected',t===k);
+  $('viewDay').hidden=t!=='day'; $('viewCal').hidden=t!=='cal'; $('viewTimer').hidden=t!=='timer'; if(t==='cal') month=sel.slice(0,7); render(); }
+let ft; function flash(t,err){ const m=$('lMsg'); m.textContent=t; m.className='msg'+(err?' err':''); clearTimeout(ft); ft=setTimeout(()=>m.textContent='',4000); }
+
+/* ---------- actions ---------- */
+function setLog(date, entry){ state.log=state.log.filter(e=>e.date!==date); if(entry) state.log.push(entry); }
+function toggle(date,it){
+  if(it.isC){
+    const act=P.actual[date];
+    if(act) setLog(date,null);
+    else { const al=P.alloc[date]; if(!al) return; setLog(date,{date,round:al.round,end:al.e,full:true}); }
+  } else {
+    const ck={...(state.checks[date]||{})}; ck[it.key]=!it.done; if(!ck[it.key]) delete ck[it.key];
+    state.checks={...state.checks,[date]:ck};
+  }
+  save(); render();
+}
+$('lSave').onclick=()=>{
+  const round=$('lRound').value, end=SEC_END[+$('lSec').value];
+  // where would this entry start?
+  const prev=state.log.filter(e=>e.date<sel&&e.date>=START).sort((a,b)=>a.date<b.date?-1:1);
+  let ri=0,pos=(DATA.startPos||0); for(const e of prev){ const r=RN.indexOf(e.round); const s=r===ri?pos:0; ri=r; pos=Math.max(s,e.end); if(pos>=N){ri++;pos=0;} }
+  const r=RN.indexOf(round); const s=(r===ri)?pos:0;
+  if(r<ri){ flash('이미 끝난 회독이에요',1); return; }
+  if(end<=s){ flash(`이미 지나간 단원이에요 (지금 ${U[Math.min(s,N-1)][0]} ${secName(s)}부터). 회독을 다음으로 바꿔 주세요`,1); return; }
+  const al=P.alloc[sel], act=P.actual[sel];
+  const planned = al?al.e:(act?act.e:end);
+  setLog(sel,{date:sel,round,end,full:end>=planned});
+  save(); render(); flash('기록했어요. 남은 분량을 다시 나눴어요 ✓');
+};
+$('lZero').onclick=()=>{
+  const prev=state.log.filter(e=>e.date<sel&&e.date>=START).sort((a,b)=>a.date<b.date?-1:1);
+  let ri=0,pos=(DATA.startPos||0); for(const e of prev){ const r=RN.indexOf(e.round); const s=r===ri?pos:0; ri=r; pos=Math.max(s,e.end); if(pos>=N){ri++;pos=0;} }
+  if(ri>=ROUNDS.length) return;
+  setLog(sel,{date:sel,round:RN[ri],end:pos,full:false}); save(); render(); flash('괜찮아요. 내일부터 다시 나눴어요');
+};
+$('lUndo').onclick=()=>{ setLog(sel,null); save(); render(); flash('기록을 지웠어요'); };
+$('lVol').onchange=()=>fillSecs(null);
+$('prev').onclick=()=>{ sel=DAYS[Math.max(0,DI[sel]-1)][0]; render(); };
+$('next').onclick=()=>{ sel=DAYS[Math.min(DAYS.length-1,DI[sel]+1)][0]; render(); };
+$('goToday').onclick=()=>{ sel=clampDate(TODAY); render(); };
+$('tabDay').onclick=()=>setTab('day'); $('tabCal').onclick=()=>setTab('cal'); $('tabTimer').onclick=()=>setTab('timer');
+const shiftMonth=n=>{ const [y,m]=month.split('-').map(Number); const d=new Date(y,m-1+n,1); month=iso(d).slice(0,7); renderCal(); };
+$('mPrev').onclick=()=>shiftMonth(-1); $('mNext').onclick=()=>shiftMonth(1);
+
+
+/* ---------- 추가 공부 ---------- */
+function renderExtras(){
+  const ul=$('extras'), xs=state.extra[sel]||[]; ul.innerHTML='';
+  $('extraCard').hidden = sel>TODAY;
+  if(!xs.length){ ul.innerHTML='<li class="empty">계획보다 더 했으면 여기에 적어 두세요.</li>'; return; }
+  for(const x of xs){
+    const li=document.createElement('li'); li.className='ir';
+    const s=document.createElement('div'); s.className='it'; s.style.cursor='default';
+    s.innerHTML='<span class="box" style="background:var(--accent2);border-color:var(--accent2)">✓</span><span class="lbl"><span class="kind">추가</span><span class="main"></span></span>';
+    s.querySelector('.main').textContent=x.text; li.append(s);
+    const m=tmOf(sel,'x:'+x.id); if(m){ const c=document.createElement('span'); c.className='tm'; c.textContent='⏱ '+hm(m); li.append(c); }
+    const del=document.createElement('button'); del.className='xdel'; del.textContent='×'; del.setAttribute('aria-label','삭제');
+    del.onclick=()=>{ state.extra={...state.extra,[sel]:xs.filter(e=>e.id!==x.id)}; const t={...(state.time[sel]||{})}; delete t['x:'+x.id]; state.time={...state.time,[sel]:t}; save(); render(); };
+    li.append(del); ul.append(li);
+  }
+}
+$('xAdd').onclick=()=>{
+  const text=$('xText').value.trim(), min=Math.max(0,Math.round(+$('xMin').value||0));
+  if(!text){ $('xMsg').textContent='무엇을 더 했는지 적어 주세요'; return; }
+  const id=Date.now().toString(36);
+  state.extra={...state.extra,[sel]:[...(state.extra[sel]||[]),{id,text}]};
+  if(min){ const t={...(state.time[sel]||{})}; t['x:'+id]=min; state.time={...state.time,[sel]:t}; }
+  $('xText').value=''; $('xMin').value=''; $('xMsg').textContent=min?'추가했어요':'추가했어요';
+  save(); render();
+};
+$('xText').addEventListener('keydown',e=>{ if(e.key==='Enter') $('xAdd').click(); });
+
+/* ---------- 뽀모도로 ---------- */
+const LS='imyong-pomo';
+let ready=false;
+let T={phase:'focus',running:false,endsAt:0,remain:null,startedAt:0,credited:0,cycle:0,date:null,key:'c',F:25,B:5,done:{}};
+try{ const s=JSON.parse(localStorage.getItem(LS)||'null'); if(s) T={...T,...s}; }catch(_){}
+const keepT=()=>{ try{ localStorage.setItem(LS,JSON.stringify(T)); }catch(_){} };
+const phaseLen=p=>(p==='focus'?T.F:p==='long'?15:T.B)*60;
+const PH={focus:'집중',short:'짧은 휴식',long:'긴 휴식'};
+let ac=null;
+function beep(n=3){
+  try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const t0=ac.currentTime;
+    for(let i=0;i<n;i++){ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=i%2?660:880; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0.0001,t0+i*.35); g.gain.exponentialRampToValueAtTime(0.25,t0+i*.35+.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+i*.35+.3); o.start(t0+i*.35); o.stop(t0+i*.35+.32); }
+  }catch(_){}
+  try{ navigator.vibrate&&navigator.vibrate([200,100,200]); }catch(_){}
+}
+function remainSec(){ return T.running?Math.max(0,(T.endsAt-Date.now())/1000):(T.remain??phaseLen(T.phase)); }
+function focusElapsedMin(){ if(T.phase!=='focus') return 0; return (phaseLen('focus')-remainSec())/60; }
+function creditFocus(full){
+  // 집중한 만큼 기록 (이미 기록한 분은 빼고)
+  const total = full?T.F:focusElapsedMin();
+  const add = Math.floor(total - T.credited);
+  if(add>0){ addTime(T.date||TODAY, T.key, add); T.credited+=add; }
+}
+function nextPhase(){
+  if(T.phase==='focus'){
+    T.cycle++; const dd=T.date||TODAY; T.done={...T.done,[dd]:(T.done[dd]||0)+1};
+    T.phase = T.cycle%4===0?'long':'short';
+  } else T.phase='focus';
+  T.remain=null; T.credited=0;
+}
+function complete(){
+  if(T.phase==='focus') creditFocus(true);
+  const wasFocus=T.phase==='focus';
+  nextPhase();
+  if(wasFocus){ T.running=true; T.endsAt=Date.now()+phaseLen(T.phase)*1000; tmsg(`집중 끝! ${PH[T.phase]} ${phaseLen(T.phase)/60}분 시작했어요`); }
+  else { T.running=false; tmsg('휴식 끝 — 준비되면 다시 시작'); }
+  keepT(); beep(); render();
+}
+function startFor(key){ if(T.running&&T.phase==='focus'&&T.key!==key) creditFocus(false);
+  T.key=key; T.date=TODAY; keepT(); setTab('timer'); if(!T.running) startT(); else render(); }
+function startT(){
+  try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume&&ac.resume(); }catch(_){}
+  if(T.phase==='focus'&&T.remain==null){ T.date=TODAY; T.credited=0; }
+  T.endsAt=Date.now()+remainSec()*1000; T.running=true; T.remain=null; keepT(); render();
+}
+function pauseT(){ T.remain=remainSec(); T.running=false; keepT(); render(); }
+$('tStart').onclick=()=>{ if(T.running) pauseT(); else { T.key=$('tTarget').value; startT(); } };
+$('tStop').onclick=()=>{
+  if(T.phase==='focus'){ const before=T.credited; creditFocus(false); const got=T.credited-before;
+    tmsg(got>0?`${hm(T.credited)} 기록했어요`:'1분이 안 돼서 기록하지 않았어요'); }
+  T.running=false; T.remain=null; T.phase='focus'; T.credited=0; keepT(); render();
+};
+$('tSkip').onclick=()=>{ if(T.phase==='focus') creditFocus(false); nextPhase(); T.running=false; keepT(); render(); };
+$('tTarget').onchange=()=>{ const k=$('tTarget').value; if(T.phase==='focus'&&(T.running||T.remain!=null)&&k!==T.key) creditFocus(false); T.key=k; keepT(); };
+$('tF').onchange=()=>{ T.F=+$('tF').value; if(!T.running&&T.phase==='focus') T.remain=null; keepT(); render(); };
+$('tB').onchange=()=>{ T.B=+$('tB').value; if(!T.running&&T.phase!=='focus') T.remain=null; keepT(); render(); };
+let tmt; function tmsg(s){ $('tMsg').textContent=s; clearTimeout(tmt); tmt=setTimeout(()=>$('tMsg').textContent='',6000); }
+const mmss=s=>{ s=Math.ceil(s); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+function targets(){ return [{key:'c',label:'총론 복습'},{key:'edu',label:'교육학'}]; }
+function renderTimer(){
+  const brk=T.phase!=='focus', r=remainSec(), L=phaseLen(T.phase);
+  $('tPhase').textContent=PH[T.phase]+(T.running?'':' · 대기'); $('tPhase').className='phase'+(brk?' brk':'');
+  $('tRing').className='ring'+(brk?' brk':'');
+  $('tTime').textContent=mmss(r);
+  $('tPrg').setAttribute('stroke-dashoffset', (339.3*(1-r/L)).toFixed(1));
+  const n=(T.done[TODAY]||0); $('tDots').innerHTML=Array.from({length:Math.max(4,Math.ceil((n+1)/4)*4)},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  $('tStart').textContent=T.running?'일시정지':(T.remain!=null?'계속':'시작');
+  $('tStop').disabled=!(T.phase==='focus'&&(T.running||T.remain!=null));
+  $('tF').value=T.F; $('tB').value=T.B;
+  const ts=targets(); if(!ts.some(x=>x.key===T.key)) T.key='c';
+  const sel_=$('tTarget'); sel_.innerHTML=''; for(const x of ts){ const o=document.createElement('option'); o.value=x.key; o.textContent=x.label; if(x.key===T.key) o.selected=true; sel_.append(o); }
+  const tm=state.time[TODAY]||{}, ks=Object.keys(tm).filter(k=>tm[k]>0);
+  $('tTotal').textContent=hm(dayMin(TODAY));
+  $('tLog').innerHTML = ks.length? '' : '<li style="color:var(--muted)">아직 기록이 없어요. ▶ 시작!</li>';
+  for(const k of ks){ const li=document.createElement('li'); const s=document.createElement('span'); s.textContent=labelOf(TODAY,k); const b=document.createElement('b'); b.textContent=hm(tm[k]); li.append(s,b); $('tLog').append(li); }
+}
+function renderMini(){
+  const m=$('mini'); const show=T.running&&tab!=='timer'; m.hidden=!show;
+  if(show) m.textContent=`${T.phase==='focus'?'⏱':'☕'} ${mmss(remainSec())} · ${T.phase==='focus'?labelOf(T.date||TODAY,T.key):PH[T.phase]}`;
+}
+$('mini').onclick=()=>setTab('timer');
+setInterval(()=>{
+  const now=iso(new Date()); if(now!==TODAY){ TODAY=now; render(); }
+  if(!T.running){ document.title='성장 일기'; return; }
+  if(remainSec()<=0){ if(ready) complete(); return; }
+  document.title=`${mmss(remainSec())} ${PH[T.phase]} · 성장 일기`;
+  if(tab==='timer'){ $('tTime').textContent=mmss(remainSec()); $('tPrg').setAttribute('stroke-dashoffset',(339.3*(1-remainSec()/phaseLen(T.phase))).toFixed(1)); }
+  renderMini();
+},1000);
+
+
+/* ---------- 오늘의 명언 ---------- */
+const QUOTES=[["내일 일은 내일 걱정하라. 그날의 괴로움은 그날로 족하다.", "『마태복음』 6장"], ["대기만성(大器晩成) — 큰 그릇은 늦게 이루어진다.", "노자, 『도덕경』"], ["천 리 길도 한 걸음부터.", "속담"], ["이 또한 지나가리라.", "전해지는 말"], ["새옹지마(塞翁之馬) — 좋은 일과 나쁜 일은 돌고 돈다.", "『회남자』"], ["티끌 모아 태산.", "속담"], ["천천히 서둘러라.", "아우구스투스"], ["불안하다는 건 그만큼 진심이라는 뜻이에요. 오늘은 단원 하나만 생각해요.", "성장 일기"], ["상선약수(上善若水) — 가장 좋은 것은 물과 같다.", "노자, 『도덕경』"], ["늦었다고 생각할 때가 가장 빠를 때다.", "속담"], ["자연은 서두르지 않지만 모든 것을 이룬다.", "노자"], ["수적천석(水滴穿石) — 물방울이 떨어져 돌을 뚫는다.", "고사성어"], ["공든 탑이 무너지랴.", "속담"], ["인생에서 두려워할 것은 없다. 이해해야 할 것만 있을 뿐이다.", "마리 퀴리"], ["다 못 해도 괜찮아요. 남은 건 내일로 다시 나눠져요.", "성장 일기"], ["우리를 괴롭히는 것은 일 자체가 아니라 그 일에 대한 우리의 생각이다.", "에픽테토스"], ["우공이산(愚公移山) — 우직하게 꾸준히 하면 산도 옮긴다.", "『열자』"], ["구슬이 서 말이라도 꿰어야 보배.", "속담"], ["우리는 현실보다 상상 속에서 더 자주 괴로워한다.", "세네카"], ["고진감래(苦盡甘來) — 쓴 것이 다하면 단 것이 온다.", "고사성어"], ["낙숫물이 댓돌을 뚫는다.", "속담"], ["삶이 있는 한 희망은 있다.", "키케로"], ["1년을 한꺼번에 볼 필요 없어요. 오늘 칸 하나면 충분해요.", "성장 일기"], ["칠전팔기(七顚八起) — 일곱 번 넘어져도 여덟 번 일어난다.", "고사성어"], ["쥐구멍에도 볕 들 날 있다.", "속담"], ["아무리 어두운 밤도 끝나고, 해는 다시 떠오른다.", "빅토르 위고"], ["마부작침(磨斧作針) — 도끼를 갈아 바늘을 만든다.", "고사성어"], ["비 온 뒤에 땅이 굳어진다.", "속담"], ["첫걸음을 떼는 데 계단 전체를 볼 필요는 없다.", "마틴 루서 킹 주니어"], ["잊어버린 건 실패가 아니에요. 다시 볼 때 더 오래 남아요.", "성장 일기"], ["지금 있는 곳에서, 가진 것으로, 할 수 있는 일을 하라.", "시어도어 루스벨트"], ["일신우일신(日新又日新) — 날마다 새로워지고 또 새로워진다.", "『대학』"], ["걱정한다고 걱정이 없어지면 걱정이 없겠네.", "티베트 속담"], ["침착하게, 하던 일을 계속하라.", "영국 정부 포스터 (1939)"], ["온고지신(溫故知新) — 옛것을 익혀 새것을 안다.", "공자, 『논어』"], ["나무를 심기 가장 좋은 때는 20년 전이었다. 두 번째로 좋은 때는 지금이다.", "중국 속담"], ["인생은 자전거와 같다. 균형을 잡으려면 계속 움직여야 한다.", "알베르트 아인슈타인"], ["남이랑 말고, 어제의 나랑만 비교해요.", "성장 일기"], ["자강불식(自强不息) — 스스로 힘쓰며 쉬지 않는다.", "『주역』"], ["빨리 가려면 혼자 가고, 멀리 가려면 함께 가라.", "아프리카 속담"], ["용기란 두려움이 없는 것이 아니라 두려움을 이겨내는 것이다.", "넬슨 만델라"], ["전화위복(轉禍爲福) — 화가 바뀌어 오히려 복이 된다.", "고사성어"], ["고요한 바다는 능숙한 뱃사람을 만들지 못한다.", "영국 속담"], ["어떤 일이든 끝나기 전까지는 늘 불가능해 보인다.", "넬슨 만델라"], ["쉬는 날도 계획의 일부예요. 잘 쉬는 것도 공부예요.", "성장 일기"], ["우리가 하는 걱정의 40%는 절대 일어나지 않을 일이다.", "어니 젤린스키"], ["쉼은 게으름이 아니다.", "존 러벅"], ["인내는 쓰다. 그러나 그 열매는 달다.", "장 자크 루소"], ["모르는 게 보인다는 건 아는 게 늘었다는 뜻이에요.", "성장 일기"], ["시험장에서도 지금처럼, 한 문제씩이면 돼요.", "성장 일기"]];
+(function(){
+  const doy=diffDays('2026-01-01',TODAY); const q=QUOTES[((doy%QUOTES.length)+QUOTES.length)%QUOTES.length]; // 명언·고사성어·속담이 번갈아 나오도록 순서를 섞어 둠
+  const dt=parse(TODAY), dd=diffDays(TODAY,EXAM);
+  $('qDate').textContent=`${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})${dd>0?' · D-'+dd:''}`;
+  $('qText').textContent=q[0]; $('qBy').textContent='— '+q[1];
+  $('qLine').textContent = q[1]==='성장 일기' ? q[0] : `“${q[0]}” — ${q[1]}`;
+  const ov=$('qov');
+  const close=()=>{ ov.hidden=true; };
+  $('qGo').onclick=close; ov.addEventListener('click',e=>{ if(e.target===ov) close(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+})();
+
+/* ---------- persistence (Apps Script API) ---------- */
+const sync=t=>$('sync').textContent=t;
+const payload=()=>({log:state.log,checks:state.checks,time:state.time,extra:state.extra,updated:new Date().toISOString()});
+const CFG_KEY='seongjang-cfg';
+let CFG=null; try{ CFG=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); }catch(_){}
+async function api(body){
+  const r=await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:CFG.key}),redirect:'follow'});
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||'fail'); return j;
+}
+async function save(){
+  if(!CFG){ sync('연결 설정이 필요해요'); return; }
+  if(writing){ queued=true; return; }
+  writing=true; sync('저장 중…');
+  try{ await api({action:'save',json:JSON.stringify(payload())}); sync('저장됨'); }
+  catch(e){ sync(e.message==='bad key'?'연결 코드를 다시 넣어 주세요':'저장 실패 — 인터넷 연결을 확인하고 다시 체크해 주세요'); }
+  writing=false; if(queued){ queued=false; save(); }
+}
+async function load(){
+  sync('불러오는 중…');
+  try{
+    const j=await api({action:'load'});
+    const d=j.data?JSON.parse(j.data):null;
+    if(d) state={log:Array.isArray(d.log)?d.log:[],checks:d.checks||{},time:d.time||{},extra:d.extra||{}};
+    ready=true; sync(''); render(); if(T.running&&remainSec()<=0) complete();
+    return true;
+  }catch(e){ ready=true; sync(e.message==='bad key'?'연결 코드를 다시 넣어 주세요':'불러오지 못했어요 — 인터넷을 확인해 주세요'); return false; }
+}
+function showSetup(msg){ $('setup').hidden=false; $('suMsg').textContent=msg||''; }
+const DEF_URL='https://script.google.com/macros/s/AKfycbz2ewghr7-iVmT7hHg__B0SzCmEU4GOQ5MIwivrYgsfIDFr_pyq-9ABkdHlEMVJHdp5/exec';
+function parseCode(c){
+  c=(c||'').replace(/[^A-Za-z0-9+/=_-]/g,'');
+  if(/^[A-Za-z0-9]{16,40}$/.test(c)) return {url:DEF_URL,key:c};
+  try{ c=c.replace(/=+$/,'').replace(/-/g,'+').replace(/_/g,'/'); while(c.length%4) c+='=';
+    const o=JSON.parse(decodeURIComponent(escape(atob(c))));
+    if(/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(o.u)&&o.k) return {url:o.u,key:o.k};
+  }catch(_){}
+  return null;
+}
+async function connect(code){
+  const c=parseCode(code); if(!c){ $('suMsg').textContent='연결 코드가 올바르지 않아요. 다시 복사해 붙여 넣어 주세요'; return; }
+  CFG=c; $('suMsg').textContent='연결하는 중…';
+  if(await load()){ try{ localStorage.setItem(CFG_KEY,JSON.stringify(CFG)); }catch(_){} $('setup').hidden=true; }
+  else $('suMsg').textContent = /다시 넣어/.test($('sync').textContent) ? '코드가 맞지 않아요. 다시 복사해 붙여 넣어 주세요' : '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요';
+}
+$('suGo').onclick=()=>connect($('suCode').value);
+$('sync').onclick=()=>showSetup();
+render();
+(function(){
+  const m=location.hash.match(/[#&]c=([^&]+)/);
+  if(m){ history.replaceState(null,'',location.pathname); connect(decodeURIComponent(m[1])); return; }
+  if(CFG) load(); else { ready=true; showSetup(); }
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }</script>
+</body>
+</html>
